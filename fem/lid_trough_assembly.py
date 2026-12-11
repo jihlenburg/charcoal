@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.cad_params import VERSION, cad_float, load_profile_params
+from scripts.cad_params import VERSION, cad_float, load_profile_params, profile_stl_paths
 
 
 @dataclass(frozen=True)
@@ -619,15 +619,30 @@ def json_ready(result: AssemblyResult) -> dict[str, object]:
     return cast(dict[str, object], convert(asdict(result)))
 
 
+def load_lid_in_assembly_pose(lid_path: Path, size_z: float) -> trimesh.Trimesh:
+    """Load lid STL and flip from Z=0 print-bed pose into assembly pose if needed."""
+    mesh = trimesh.load_mesh(lid_path, force="mesh")
+    if float(mesh.bounds[0][2]) < size_z * 0.25:
+        xform = np.array([
+            [1.0,  0.0,  0.0, 0.0],
+            [0.0, -1.0,  0.0, 0.0],
+            [0.0,  0.0, -1.0, size_z],
+            [0.0,  0.0,  0.0, 1.0],
+        ])
+        mesh = mesh.copy()
+        mesh.apply_transform(xform)
+    return mesh
+
+
 def main() -> int:
     args = parse_args()
-    default_stl_dir = ROOT / ("output/eco/STL" if args.profile == "eco" else "output/STL")
-    lid_path = args.lid if args.lid is not None else default_stl_dir / "lid.stl"
-    trough_path = args.trough if args.trough is not None else default_stl_dir / "trough.stl"
-    print("Loading lid/trough meshes...", flush=True)
-    lid_mesh = trimesh.load_mesh(lid_path, force="mesh")
-    trough_mesh = trimesh.load_mesh(trough_path, force="mesh")
+    stl_paths = profile_stl_paths(args.profile)
+    lid_path = args.lid if args.lid is not None else stl_paths["lid"]
+    trough_path = args.trough if args.trough is not None else stl_paths["trough"]
     geom = Geometry.from_profile(args.profile)
+    print("Loading lid/trough meshes...", flush=True)
+    lid_mesh = load_lid_in_assembly_pose(lid_path, geom.size_z)
+    trough_mesh = trimesh.load_mesh(trough_path, force="mesh")
     print("Running signed-distance assembly contact search...", flush=True)
     result = analyze(
         lid_mesh=lid_mesh,

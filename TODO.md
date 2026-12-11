@@ -4,7 +4,7 @@
 
 ### Druckmuster- und Maßprüfung (`v1.1.7`)
 
-- [ ] Viewer- und Druckmuster-Recheck `v1.1.7`: Fluchten die zwei `+X`-Slots mit den Schnappern, sitzt die `-X`-Hakenleiste sauber unter der Retentionslippe und lassen sich Bodenvlies und Granulat ungehindert um die abgesenkten Mittel-Querbars (`Z = 19.1 … 20.5 mm`) einbringen?
+- [ ] Viewer- und Druckmuster-Recheck `v1.1.7`: Fluchten die zwei `+X`-Slots mit den Schnappern, sitzt die `-X`-Hakenleiste sauber unter der Retentionslippe und lassen sich Bodenvlies und Granulat ungehindert um die Mittel-Querstege (`Z = 19.1 … 20.5 mm`) einbringen?
 - [ ] Maßkontrolle nach dem MJF-Druck: Passt das Deckelspiel (`0.30 mm` pro Seite) und liegt die Hex-Schlüsselweite (`10 mm`) ohne störenden Verzug im Soll?
 - [ ] Trog-DFM am Druckmuster prüfen: Wirken die Radien und Fasen (Flansch-Step `1.0 mm`, Kavitätsboden `1.0 mm`, Rabbet `0.3 mm`, Flansch-Unterkante `0.8 mm`) haptisch und optisch sauber, und bleiben die vier offenen Flansch-Eckenschelfs (OCCT-Grenze) rein kosmetisch?
 - [ ] Optional bei Bedarf: Flansch-Eckenschelfs durch eigene Flansch-Eckradien konstruktiv auflösen (nur falls die Kante am Druckteil tatsächlich stört).
@@ -13,7 +13,7 @@
 
 ### Montage, Mechanik und Befüllung
 
-- [ ] Hook-first-Montage am Druckteil verifizieren: Lässt sich der Deckel ohne die früheren passiven Eckfreistiche zuerst in der zweistufigen `-X`-Tasche einhängen und kollisionsfrei herunterklappen?
+- [ ] Hook-first-Montage am Druckteil verifizieren: Lässt sich der Deckel zuerst in der zweistufigen `-X`-Tasche einhängen und kollisionsfrei herunterklappen?
 - [ ] Ein-Finger-Öffnung testen: Reicht der Hub an der mittigen `+X`-Zuglippe, lösen beide Schnapper sauber über die Auslöserampe und sind die `1.1-mm`-Rastlippen sowie die `1.2-mm`-Zuglippe konturscharf gedruckt?
 - [ ] Passive Scharnierseite prüfen: Hält die `-X`-Hakenleiste beim Aufklappen zuverlässig in der Tasche und genügt der kurze `+X`-Versatz (~`1.05 mm`) zum gezielten Aushängen?
 - [ ] Öffnungskraft und Dauerhaltbarkeit plausibilisieren: Liegt die gefühlte Hebekraft im FEM-Bereich (~`8–11 N`) und überstehen die Arme wiederholtes Öffnen ohne Weißbruch oder Risse?
@@ -29,7 +29,7 @@
 
 ### FDM-Eco-Probedruck (`v1.1.7-eco`, PLA / PLA+)
 
-- [ ] Ersten PLA/PLA+-Probedruck (`output/eco/STL/trough.stl` + `lid_print_ready.stl`, `0.40-mm`-Düse, `0.20-mm`-Layer, 4 Wandlinien, keine Supports) slicen und drucken: Ziehen die in die Kavitätsmitte verlegten `51.6-mm`-Querbrücken (`Z = 19.20 … 20.80 mm`) über den 45°-Knotenblechen sauber durch und ist die 45°-Hakentasche gratfrei?
+- [ ] Ersten PLA/PLA+-Probedruck (`output/eco/STL/trough-fdm.stl` + `lid-fdm.stl`, `0.40-mm`-Düse, `0.20-mm`-Layer, 4 Wandlinien, keine Supports) slicen und drucken: Ziehen die in die Kavitätsmitte verlegten `51.6-mm`-Querbrücken (`Z = 19.20 … 20.80 mm`) über den 45°-Knotenblechen sauber durch und ist die 45°-Hakentasche gratfrei?
 - [ ] Passung und Verriegelung am PLA-Druckteil testen: Sitzt der Deckel mit `0.25 mm` Spiel spielfrei-leichtgängig, rasten die `15.5-mm`-Schnapper hörbar ein und lassen sie sich einhändig (~`4–5 N`) ohne Layer-Risse an der Wurzel wiederholt öffnen?
 
 ## In Arbeit
@@ -37,6 +37,16 @@
 _(leer)_
 
 ## Erledigt
+
+- [x] STL-Dateinamen auf `-mjf`- und `-fdm`-Suffixe umgestellt und doppelte FDM-Deckeldatei zusammengeführt (2026-12-11):
+      - MJF-Referenz (`output/STL/`): `trough-mjf.stl`, `lid-mjf.stl`
+      - FDM-Eco (`output/eco/STL/`): `trough-fdm.stl`, `lid-fdm.stl` (direkt druckfertig um `180°` auf `Z = 0` gedreht; die separate `lid_print_ready`-Datei entfällt)
+      - `profile_stl_paths()` in `scripts/cad_params.py` ergänzt, automatische Rückrotation in Einbaulage in `fem/lid_trough_assembly.py` und `scripts/render_readme_image.py` hinterlegt und `scripts/check_readme_sync.py` auf 54 Checks erweitert
+
+- [x] Projektdokumentation überarbeitet und gestrafft (2026-12-11):
+      - `README.md` neu geordnet (ca. 280 statt 346 Zeilen bei vollständigem Informationsgehalt): beide Druckvarianten (`1.1.7` MJF / `1.1.7-eco` FDM-Eco) samt Schnellnavigation direkt im Einstieg, doppelte Maßtabellen und doppelte Renders entfernt, Schnapper-Detailschnitt dem Mechanik-Abschnitt zugeordnet, Eco-Detailschnitte/Heatmaps ausklappbar gebündelt und Projektstruktur als Baumdarstellung gefasst
+      - einheitliche Terminologie (`Querstege`, `Filtervlies`, `Aktivkohle-Pellets`), keine Versions-Altverweise im README sowie Bereinigung von Gedankenstrichen, Zitatzeichen und Rechtschreibresten in `LOGBOOK.md` und `TODO.md`
+      - `LICENSE` um `output/eco/assembly/` und `output/eco/FEM/` ergänzt, `CLAUDE.md` um `./run fem-eco` erweitert und CAD-Docstrings geglättet
 
 - [x] Realistische Nano-Banana-Illustrationen mit Filtervlies und Aktivkohle-Pellets erzeugt und in `README.md` eingebunden (2026-12-11):
       - `docs/assets/charcoal_filter_cutaway_airflow.jpg`: 3D-Schnittbild des Fünf-Schichten-Aufbaus (`Deckel`, `Obervlies`, `Aktivkohle-Pellets` um `Querstege (Mitte)`, `Bodenvlies`, `Luftstrom`) im Abschnitt Funktionsprinzip

@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fem.lid_trough_assembly import Geometry, analyze
-from scripts.cad_params import load_profile_params, version_slug
+from fem.lid_trough_assembly import Geometry, analyze, load_lid_in_assembly_pose
+from scripts.cad_params import load_profile_params, profile_stl_paths, version_slug
 
 
 def mm_to_svg(points: list[tuple[float, float]], origin_x: float, origin_y: float, scale: float) -> str:
@@ -651,10 +651,10 @@ def main() -> int:
     args = parser.parse_args()
 
     root = ROOT
-    stl_dir = root / ("output/eco/STL" if args.profile == "eco" else "output/STL")
-    lid_mesh = trimesh.load_mesh(stl_dir / "lid.stl", force="mesh")
-    trough_mesh = trimesh.load_mesh(stl_dir / "trough.stl", force="mesh")
+    stl_paths = profile_stl_paths(args.profile)
     geom = Geometry.from_profile(args.profile)
+    lid_mesh = load_lid_in_assembly_pose(stl_paths["lid"], geom.size_z)
+    trough_mesh = trimesh.load_mesh(stl_paths["trough"], force="mesh")
     result = analyze(lid_mesh, trough_mesh, geom, penetration_tol_mm=0.15)
 
     out_dir = root / ("output/eco/assembly" if args.profile == "eco" else "output/assembly")

@@ -11,7 +11,8 @@ Vertical-airflow cassette in its own frame (Z up while filling):
     Carbon bed sits between two fleece layers inside the cavity.
 
 Filling (cassette upright, lid up):
-    Lid off → fleece on floor → pour carbon pellets → fleece on top → lid on.
+    Lid off -> bottom fleece -> pour carbon pellets over mid-cavity crossbars
+    -> top fleece directly on pellet bed -> hook & snap lid shut.
 
 Installation in window shaft (70 mm hard + 5 mm foam × 2 wide, 100 mm tall
 hard walls, 100 mm deep, airflow back → front):
@@ -43,9 +44,8 @@ release ramp, so the lid can be lifted open from a single center notch without
 separately pinching both snaps. The passive side is a modest form-fit, not a
 deep hidden mechanism: enough to define the opening side, simple enough for
 MJF and easy inspection.
-Y-walls (against hard shaft top/bottom) stay completely
-flush —
-Moosgummi strips on top and bottom of the cassette body provide the axial seal.
+Y-walls (against hard shaft top/bottom) stay completely flush; Moosgummi
+strips on top and bottom of the cassette body provide the axial seal.
 
 Viewer:
     ./run setup
@@ -90,6 +90,8 @@ set_port(3939)
 # Version (engraved onto the +Y flange overhang, apartment-facing side)
 # ---------------------------------------------------------------------------
 VERSION = "1.1.7"
+TROUGH_STL_NAME = "trough-mjf.stl"
+LID_STL_NAME = "lid-mjf.stl"
 version_font = 5.0       # mm — fits the 10 mm Y-overhang comfortably
 version_depth = 0.6      # mm — recessed engraving; MJF prints this crisp
                          # without weakening the 2.2 mm flange floor
@@ -182,7 +184,8 @@ anti_bulge_tie_lid_gap = 17.0
 anti_bulge_tie_y_offsets = (-36.0, 0.0, 36.0)
 
 # DFM (Design-for-Manufacturability) radii applied after the main solid
-# operations. See README "MJF-Optimierungen" for reasoning per edge.
+# operations. See README "DFM-Kantenbehandlung und Druckorientierung" for
+# reasoning per edge.
 cavity_floor_fil = 1.0   # inside fillet where cavity floor meets cavity walls
 flange_step_fil = 1.0    # inside fillet where flange top meets body sidewall
 lid_corner_fil = 1.0     # vertical corner fillet of the lid slab (handling)
@@ -889,13 +892,13 @@ _stl_linear_tol = 1e-3
 _stl_angular_tol = math.radians(1.0)
 export_stl(
     trough,
-    str(stl_dir / "trough.stl"),
+    str(stl_dir / TROUGH_STL_NAME),
     tolerance=_stl_linear_tol,
     angular_tolerance=_stl_angular_tol,
 )
 export_stl(
     lid,
-    str(stl_dir / "lid.stl"),
+    str(stl_dir / LID_STL_NAME),
     tolerance=_stl_linear_tol,
     angular_tolerance=_stl_angular_tol,
 )
@@ -1037,19 +1040,19 @@ def _heal_stl(path: Path) -> None:
 print("STEP remesh:")
 _remesh_stl_from_step(
     step_dir / "trough.step",
-    stl_dir / "trough.stl",
+    stl_dir / TROUGH_STL_NAME,
     trough.volume / 1000,
 )
 _remesh_stl_from_step(
     step_dir / "lid.step",
-    stl_dir / "lid.stl",
+    stl_dir / LID_STL_NAME,
     lid.volume / 1000,
     mesh_size_min=0.4,
     mesh_size_max=1.0,
 )
 print("Mesh heal:")
-_heal_stl(stl_dir / "trough.stl")
-_heal_stl(stl_dir / "lid.stl")
+_heal_stl(stl_dir / TROUGH_STL_NAME)
+_heal_stl(stl_dir / LID_STL_NAME)
 
 
 # ---------------------------------------------------------------------------

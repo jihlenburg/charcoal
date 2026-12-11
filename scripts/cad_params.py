@@ -89,6 +89,16 @@ def load_profile_params(profile: str = "mjf") -> dict[str, Any]:
     return load_cad_params(PROFILE_SCRIPTS[profile])
 
 
+def profile_stl_paths(profile: str = "mjf") -> dict[str, Path]:
+    """Return canonical STL artifact paths for 'mjf' or 'eco'."""
+    p = load_profile_params(profile)
+    stl_dir = ROOT / ("output/eco/STL" if profile == "eco" else "output/STL")
+    return {
+        "trough": stl_dir / str(p["TROUGH_STL_NAME"]),
+        "lid": stl_dir / str(p["LID_STL_NAME"]),
+    }
+
+
 CAD_PARAMS: dict[str, Any] = load_cad_params()
 VERSION: str = str(CAD_PARAMS["VERSION"])
 VERSION_SLUG: str = version_slug(VERSION)

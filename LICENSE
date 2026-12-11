@@ -19,9 +19,10 @@ This includes:
 - `carbon_filter_build123d.py` and `carbon_filter_fdm_eco.py` as the
   parametric CAD sources for the physical filter cassette variants
 - generated CAD/print assets under `output/STEP/`, `output/STL/`,
-  `output/eco/STEP/`, `output/eco/STL/`, and `output/assembly/`
-- generated engineering validation artifacts and renders under `output/FEM/`
-  and `docs/assets/`
+  `output/assembly/`, `output/eco/STEP/`, `output/eco/STL/`, and
+  `output/eco/assembly/`
+- generated engineering validation artifacts and renders under `output/FEM/`,
+  `output/eco/FEM/`, and `docs/assets/`
 - design documentation in `README.md`, `TODO.md`, and `LOGBOOK.md`
 
 See `LICENSES/CERN-OHL-S-2.0.txt` for the full license text.

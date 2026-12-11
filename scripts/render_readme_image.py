@@ -22,10 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.cad_params import VERSION_SLUG, load_profile_params, version_slug
+from scripts.cad_params import VERSION_SLUG, load_profile_params, profile_stl_paths, version_slug
 
-DEFAULT_TROUGH = ROOT / "output/STL/trough.stl"
-DEFAULT_LID = ROOT / "output/STL/lid.stl"
+_MJF_STLS = profile_stl_paths("mjf")
+DEFAULT_TROUGH = _MJF_STLS["trough"]
+DEFAULT_LID = _MJF_STLS["lid"]
 DEFAULT_OUTPUT = ROOT / f"docs/assets/charcoal_filter_v{VERSION_SLUG}_render.png"
 LID_EXPLODE_Z_MM = 26.0
 
@@ -86,9 +87,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.profile == "eco":
         eco_slug = version_slug(str(load_profile_params("eco")["VERSION"]))
-        args.trough = args.trough or str(ROOT / "output/eco/STL/trough.stl")
-        default_lid = "lid_print_ready.stl" if args.mode == "printbed" else "lid.stl"
-        args.lid = args.lid or str(ROOT / f"output/eco/STL/{default_lid}")
+        eco_stls = profile_stl_paths("eco")
+        args.trough = args.trough or str(eco_stls["trough"])
+        args.lid = args.lid or str(eco_stls["lid"])
         suffix = "printbed" if args.mode == "printbed" else "render"
         args.output = args.output or str(ROOT / f"docs/assets/charcoal_filter_v{eco_slug}_{suffix}.png")
     else:
@@ -242,7 +243,14 @@ def render_with_blender(args: argparse.Namespace) -> None:
     lid.data.materials.append(mat_lid)
     scene_objs = [trough, lid]
 
+    size_z = float(load_profile_params(args.profile)["size_z"])
+    lid_min_z = min((v.co.z for v in lid.data.vertices), default=0.0)
+    lid_on_bed = lid_min_z < size_z * 0.25
+
     if args.mode == "printbed":
+        if not lid_on_bed:
+            lid.rotation_euler.x = math.pi
+            lid.location.z = size_z
         trough.location.x -= 38.0
         lid.location.x += 38.0
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, -0.8))
@@ -260,7 +268,11 @@ def render_with_blender(args: argparse.Namespace) -> None:
         bev.segments = 3
         scene_objs.append(plate)
     else:
-        lid.location.z += LID_EXPLODE_Z_MM
+        if lid_on_bed:
+            lid.rotation_euler.x = math.pi
+            lid.location.z = size_z + LID_EXPLODE_Z_MM
+        else:
+            lid.location.z += LID_EXPLODE_Z_MM
 
     for obj in (trough, lid):
         bpy.context.view_layer.objects.active = obj
@@ -330,9 +342,13 @@ def render_with_vtk(args: argparse.Namespace) -> None:
     lid_path = resolve_path(args.lid)
     output = resolve_path(args.output)
 
-    def read_actor(path: Path, color: tuple[float, float, float], translate_z: float = 0.0) -> object:
+    size_z = float(load_profile_params(args.profile)["size_z"])
+
+    def read_actor(path: Path, color: tuple[float, float, float], explode_lid: bool = False) -> object:
         reader = vtk.vtkSTLReader()
         reader.SetFileName(str(path))
+        reader.Update()
+        zmin = reader.GetOutput().GetBounds()[4]
 
         mapper = vtk.vtkPolyDataMapper()
         mapper.SetInputConnection(reader.GetOutputPort())
@@ -342,16 +358,20 @@ def render_with_vtk(args: argparse.Namespace) -> None:
         actor.GetProperty().SetColor(*color)
         actor.GetProperty().SetRoughness(0.65)
         actor.GetProperty().SetInterpolationToPhong()
-        if translate_z:
+        if explode_lid:
             transform = vtk.vtkTransform()
-            transform.Translate(0, 0, translate_z)
+            if zmin < size_z * 0.25:
+                transform.Translate(0, 0, size_z + LID_EXPLODE_Z_MM)
+                transform.RotateX(180.0)
+            else:
+                transform.Translate(0, 0, LID_EXPLODE_Z_MM)
             actor.SetUserTransform(transform)
         return actor
 
     pa12_grey = (0.50, 0.51, 0.50)
     lid_rgb = (0.06, 0.58, 0.42) if args.profile == "eco" else (0.04, 0.34, 0.86)
     trough = read_actor(trough_path, pa12_grey)
-    lid = read_actor(lid_path, lid_rgb, LID_EXPLODE_Z_MM)
+    lid = read_actor(lid_path, lid_rgb, explode_lid=True)
 
     renderer = vtk.vtkRenderer()
     renderer.SetBackground(1.0, 1.0, 1.0)

@@ -103,6 +103,8 @@ CHECKS: list[Check] = [
         lambda v: rf"v{version_underscored(v)}\.json",
         "FEM JSON filename",
     ),
+    Check("TROUGH_STL_NAME", lit(r"output/STL/<V>"), "MJF trough STL filename"),
+    Check("LID_STL_NAME", lit(r"output/STL/<V>"), "MJF lid STL filename"),
 
     # ---- Outer envelope ---------------------------------------------------
     Check("size_x", lit(r"<V> \(X\)"), "body X dimension"),
@@ -191,6 +193,8 @@ ECO_CHECKS: list[Check] = [
         lambda v: rf"v{version_underscored(v)}\.svg",
         "eco assembly SVG filename",
     ),
+    Check("TROUGH_STL_NAME", lit(r"output/eco/STL/<V>"), "eco trough STL filename"),
+    Check("LID_STL_NAME", lit(r"output/eco/STL/<V>"), "eco lid STL filename"),
     Check("wall", lit(r"Eco-Wand <V> mm"), "eco wall thickness"),
     Check("floor", lit(r"Eco-Boden <V> mm"), "eco floor thickness"),
     Check("lid_thk", lit(r"Eco-Deckel <V> mm"), "eco lid thickness"),

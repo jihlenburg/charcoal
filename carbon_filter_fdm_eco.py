@@ -25,11 +25,13 @@ Design intent vs. the MJF PA12 reference (`carbon_filter_build123d.py`)
      a two-depth channel with a 45° sloped retention roof (`0.66 mm` wall capture,
      `0.63 mm` 45° retention ledge, `0.80 mm` = 2-perimeter closed outer wall,
      zero horizontal cantilever ledges). The +X grip notch has a 45° lower bevel;
-     the three internal anti-bulge crossbars carry 5 × 5 mm 45° wall gussets
-     that anchor and shorten the free PLA bridge span.
-   * Lid prints upside-down (top face flat on bed; `lid_print_ready.stl` is
-     exported pre-flipped on `Z = 0`). Both the -X hook nose (45°) and the +X
-     snap release ramp (22.6° from vertical) print cleanly without supports.
+     the three mid-cavity anti-bulge crossbars (`17.6 mm` below lid underside)
+     carry 5 × 5 mm 45° wall gussets that anchor and shorten the free PLA bridge
+     span to 51.6 mm.
+   * Lid prints upside-down (top face flat on bed; `lid-fdm.stl` is exported
+     pre-flipped onto `Z = 0` ready for direct slicing). Both the -X hook nose
+     (45°) and the +X snap release ramp (22.6° from vertical) print cleanly
+     without supports.
 5. PLA-safe active snap-fit:
    * Vertical FDM snap arms are loaded across layer lines in bending. Lengthening
      the arms to 15.5 mm (3-perimeter 1.26 mm thickness, 0.45 mm root fillet)
@@ -75,6 +77,8 @@ from build123d import (
 # Version & FDM process target
 # ---------------------------------------------------------------------------
 VERSION = "1.1.7-eco"
+TROUGH_STL_NAME = "trough-fdm.stl"
+LID_STL_NAME = "lid-fdm.stl"
 nozzle_d = 0.40          # mm — standard brass/hardened 0.4 mm nozzle
 line_w = 0.42            # mm — standard perimeter extrusion width (Arachne/Classic)
 layer_h = 0.20           # mm — standard quality/speed layer height
@@ -676,9 +680,8 @@ export_step(lid, str(step_dir / "lid.step"))
 
 _stl_linear_tol = 1e-3
 _stl_angular_tol = math.radians(1.0)
-export_stl(trough, str(stl_dir / "trough.stl"), tolerance=_stl_linear_tol, angular_tolerance=_stl_angular_tol)
-export_stl(lid, str(stl_dir / "lid.stl"), tolerance=_stl_linear_tol, angular_tolerance=_stl_angular_tol)
-export_stl(lid_print_ready, str(stl_dir / "lid_print_ready.stl"), tolerance=_stl_linear_tol, angular_tolerance=_stl_angular_tol)
+export_stl(trough, str(stl_dir / TROUGH_STL_NAME), tolerance=_stl_linear_tol, angular_tolerance=_stl_angular_tol)
+export_stl(lid_print_ready, str(stl_dir / LID_STL_NAME), tolerance=_stl_linear_tol, angular_tolerance=_stl_angular_tol)
 
 
 def _mesh_volume_cm3(v, f) -> float:
@@ -779,14 +782,16 @@ def _heal_stl(path: Path) -> None:
     )
 
 
-def _write_flipped_print_lid(assembly_lid_stl: Path, print_lid_stl: Path) -> None:
+def _flip_lid_stl_to_print_bed(lid_stl: Path) -> None:
+    """Rotate healed assembly-frame lid 180 deg around X so top face lies on Z=0."""
     try:
         import numpy as np
         import trimesh
     except ModuleNotFoundError:
         return
-    mesh = trimesh.load_mesh(assembly_lid_stl, force="mesh")
-    # Rotate 180° around X and shift Z by +size_z so top face Z=size_z lands on Z=0
+    mesh = trimesh.load_mesh(lid_stl, force="mesh")
+    if float(mesh.bounds[0][2]) < size_z * 0.25:
+        return
     xform = np.array([
         [1.0,  0.0,  0.0, 0.0],
         [0.0, -1.0,  0.0, 0.0],
@@ -794,22 +799,22 @@ def _write_flipped_print_lid(assembly_lid_stl: Path, print_lid_stl: Path) -> Non
         [0.0,  0.0,  0.0, 1.0],
     ])
     mesh.apply_transform(xform)
-    mesh.export(print_lid_stl, file_type="stl")
+    mesh.export(lid_stl, file_type="stl")
 
 
 print("\nSTEP remesh:")
-_remesh_stl_from_step(step_dir / "trough.step", stl_dir / "trough.stl", trough_vol_cm3)
+_remesh_stl_from_step(step_dir / "trough.step", stl_dir / TROUGH_STL_NAME, trough_vol_cm3)
 _remesh_stl_from_step(
     step_dir / "lid.step",
-    stl_dir / "lid.stl",
+    stl_dir / LID_STL_NAME,
     lid_vol_cm3,
     mesh_size_min=0.35,
     mesh_size_max=0.95,
 )
 print("Mesh heal:")
-_heal_stl(stl_dir / "trough.stl")
-_heal_stl(stl_dir / "lid.stl")
-_write_flipped_print_lid(stl_dir / "lid.stl", stl_dir / "lid_print_ready.stl")
+_heal_stl(stl_dir / TROUGH_STL_NAME)
+_heal_stl(stl_dir / LID_STL_NAME)
+_flip_lid_stl_to_print_bed(stl_dir / LID_STL_NAME)
 
 # ---------------------------------------------------------------------------
 # Show in ocp-vscode (non-fatal if viewer is closed during headless CLI builds)

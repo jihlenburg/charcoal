@@ -4,6 +4,47 @@ Absteigend chronologisches Protokoll der Design-, Material- und Toolchain-Entsch
 
 ## 2026-12-11
 
+### STL-Exporte zur eindeutigen Zuordnung mit `-mjf`- und `-fdm`-Suffix versehen
+
+Damit heruntergeladene Druckdateien im Download-Ordner, Slicer oder beim
+Druckdienstleister nicht verwechselt oder gegenseitig überschrieben werden,
+tragen alle exportierten STL-Dateien nun das Fertigungsverfahren im Dateinamen:
+
+- **MJF-PA12 (`output/STL/`):** `trough-mjf.stl`, `lid-mjf.stl`
+- **FDM-Eco (`output/eco/STL/`):** `trough-fdm.stl`, `lid-fdm.stl` (der
+  FDM-Deckel wird direkt druckfertig um `180°` gedreht auf `Z = 0` gespeichert,
+  sodass keine zweite `lid_print_ready`-STL mehr nötig ist; Baugruppen- und
+  Explosions-Scripte drehen das Netz bei Bedarf im Speicher in die Einbaulage)
+- Die Dateinamen sind als Konstanten (`TROUGH_STL_NAME`, `LID_STL_NAME`) direkt
+  in den beiden CAD-Scripts definiert, werden über `profile_stl_paths()` in
+  `scripts/cad_params.py` von allen FEM-/Zeichnungs-/Render-Scripten bezogen und
+  durch `scripts/check_readme_sync.py` (54 Checks) gegen `README.md`
+  abgesichert.
+
+### Projektdokumentation und README neu gegliedert und bereinigt
+
+Nach den Erweiterungen um die FDM-Eco-Variante, die abgesenkten Mittel-Querstege
+(`v1.1.7` / `v1.1.7-eco`) und die neuen Schnitt-/Befüllungsgrafiken enthielt
+`README.md` mehrfach wiederholte Maßangaben, ein doppelt eingebundenes
+Eco-Explosionsbild sowie einzelne Formulierungen, die noch auf frühere
+Versionsstände Bezug nahmen.
+
+Bereinigungen über alle Dokumentationsdateien:
+
+- **`README.md`:** Einstieg direkt über Zweck und beide Druckvarianten (`1.1.7`
+  MJF-PA12 und `1.1.7-eco` FDM-PLA/PLA+) samt Schnellnavigation; redundante
+  Tabelle `Grundparameter für den Druck` und doppeltes Eco-Render entfernt;
+  Schnapper-Detailschnitt dem Mechanik-Abschnitt zugeordnet; Eco-Schnittblätter
+  und Eco-Heatmaps in einen ausklappbaren `<details>`-Block gefasst;
+  Projektstruktur von 21 Einzelpunkten auf eine kompakte Baumansicht umgestellt;
+  Terminologie durchgehend auf `Querstege` vereinheitlicht.
+- **`LOGBOOK.md` & `TODO.md`:** verbleibende Geviertstriche, gemischte
+  Anführungszeichen und ältere `ss`/`ß`-Reste (`Maße`, `außer`) bereinigt.
+- **`LICENSE`, `CLAUDE.md` & CAD-Header:** `output/eco/assembly/` und
+  `output/eco/FEM/` in `LICENSE` ergänzt, `./run fem-eco` in `CLAUDE.md`
+  verankert und Modul-Docstrings in `carbon_filter_build123d.py` sowie
+  `carbon_filter_fdm_eco.py` aktualisiert.
+
 ### Schnitt- und Befüllungs-Illustrationen mit Filtervlies und Aktivkohle-Pellets ergänzt
 
 Ergänzend zu den reinen CAD-Renders und 2D-Schnittzeichnungen wurden drei auf
@@ -232,8 +273,8 @@ und `VERSION` mussten zwischen `carbon_filter_build123d.py` und `README.md`
 manuell synchron gehalten werden, `try_fillet`/`try_chamfer` haben fehlende
 Kanten leise auf STDOUT protokolliert, und FEM-Resultate wurden zwar als JSON
 nach `output/FEM/` geschrieben, aber nicht gegen einen Referenzstand
-verglichen. Bei einem Repo, dessen „Deploy" ein bezahlter Druck beim Bureau
-ist, sind stille Regressionen die teuerste Fehlerklasse — deshalb diese
+verglichen. Bei einem Repo, dessen "Deploy" ein bezahlter Druck beim Bureau
+ist, sind stille Regressionen die teuerste Fehlerklasse; deshalb diese
 Toolchain-Härtung.
 
 Hinzugefügt:
@@ -249,8 +290,8 @@ Hinzugefügt:
   versionierten FEM-Outputs (`<solver>_v1_1_6.json`) gegen unversionierte
   Baselines unter `output/FEM/baseline/<solver>.json` mit feldweise
   konfigurierbaren Toleranzen (`rel`, `abs`, `exact`). Default-Toleranz
-  ±15 % relativ — bewusst lose, weil PA12-Modul-Unsicherheit bereits
-  ±15 % beträgt und engere Schranken unecht alarmieren würden. Penetration-
+  ±15 % relativ (bewusst lose, weil die PA12-Modul-Unsicherheit bereits
+  ±15 % beträgt und engere Schranken unecht alarmieren würden). Penetration-
   Counts und Feasibility-Flags sind exakt geprüft. `--update-baseline`
   promotet die aktuelle Lage zur neuen Referenz nach einer bewussten
   Designänderung.
@@ -265,7 +306,7 @@ Hinzugefügt:
 - `requirements.txt` und `requirements-heal.txt` exakt gepinnt
   (`build123d==0.10.0`, `cadquery-ocp==7.8.1.1.post1`,
   `ocp_vscode==3.3.4`, …). OCCT-Minor-Versionen ändern Fillet-Akzeptanz
-  still — der gedruckte Stand ist nur reproduzierbar, solange diese Pins
+  still; der gedruckte Stand ist nur reproduzierbar, solange diese Pins
   halten.
 - `.gitignore` entrümpelt (doppelter `.DS_Store`-Eintrag entfernt).
 
@@ -288,12 +329,12 @@ Entscheidungen / verworfene Alternativen:
   gültig, statt zu verwaisen. Promotion via expliziten
   `--update-baseline`-Schritt.
 - Sync-Checker arbeitet regex-basiert auf der bestehenden README-Prosa, statt
-  die README aus den Konstanten zu generieren — die deutsche Erzählstruktur
+  die README aus den Konstanten zu generieren: die deutsche Erzählstruktur
   ist schwer maschinell zu rekonstruieren, und die geringe Änderungsfrequenz
   rechtfertigt die Asymmetrie nicht.
 - DFM-Alarme als `strict`-Flag pro Aufruf, nicht als globale Mindest-Edge-
   Counts: die Call-Site-Annotation entspricht direkt der README-DFM-Tabelle
-  („Status: ✓" vs. „Akzeptiert"), und neue Aufrufe erben sicher das
+  ("Status: ✓" vs. "Akzeptiert"), und neue Aufrufe erben sicher das
   best-effort-Default.
 
 ### Lizenzierung auf Hardware/Software-Split umgestellt
@@ -785,18 +826,18 @@ topologische Mesh-Reparatur).
 fundamental (hex-perforierte Platte mit 28 Durchbrüchen + Snap-Arm-Wurzel
 fillet bei 0.5 mm). `strong_intersection_removal` entfernt die
 konfliktierenden Dreiecke und kaskadiert über `fill_holes` in eine inverse
-Geometrie-Rekonstruktion — das Endergebnis schrumpft von 7.25 auf 0.04 cm³
+Geometrie-Rekonstruktion: das Endergebnis schrumpft von 7.25 auf 0.04 cm³
 (99.4 % Volumenverlust). Der Volumen-Wächter (≤ 5 % Abnahme) im
 `_heal_stl` bricht deshalb ab und behält das Original-STL.
 
-**Tessellations-Scan**: Angular-Tolerance von 0.02 bis 0.3 rad getestet —
+**Tessellations-Scan**: Angular-Tolerance von 0.02 bis 0.3 rad getestet;
 Selbstdurchdringungen bleiben (31–204 Stück), saubere Tessellation nicht
 erreichbar. Das ist kein Bug im Script, sondern eine OCCT-Limitation
 bei hochgenus-Topologien.
 
 **Upload-Strategie** (bestätigt 2026-04-18):
-- `trough.stl` (geheilt) für MJF-Bureau — DFM clean.
-- `lid.stl` (ungeheilt, 83 Selbstdurchdringungen ~2.5 %) — vom Bureau
+- `trough.stl` (geheilt) für MJF-Bureau: DFM clean.
+- `lid.stl` (ungeheilt, 83 Selbstdurchdringungen ~2.5 %): vom Bureau
   akzeptiert, Auto-Heal kommt damit klar. Kein Handlungsbedarf.
 - `lid.step` bleibt als alternative BRep-Quelle verfügbar (clean by
   construction), wird aber für den aktuellen Bureau-Workflow nicht benötigt.
@@ -805,7 +846,7 @@ bei hochgenus-Topologien.
 - _`pymeshfix.clean_from_file`_: verwirft "kleine Komponenten" per
   Default; für hex-perforierte Platten fatal
 - _trimesh-only heal_: erreicht beim Trough nur watertight=False mit
-  145 broken faces — trimesh's `fill_holes` schließt keine Loops mit
+  145 broken faces; trimesh's `fill_holes` schließt keine Loops mit
   T-Vertex-Artefakten zuverlässig
 - _Voxelisierung + Marching Cubes_: rundet scharfe Kanten, nicht mit
   0.30-mm-Fit-Toleranz vereinbar
@@ -814,7 +855,7 @@ bei hochgenus-Topologien.
 
 ### Deckel-DFM: 90°-Kanten entschärft
 
-Rückfrage des Users („Sind die 90° Kanten des Deckels so ok?") → Analyse
+Rückfrage des Users ("Sind die 90° Kanten des Deckels so ok?") → Analyse
 und konsistente Behandlung analog zum Trog:
 
 - **`lid_corner_fil = 1.0 mm`** (4 vertikale Deckel-Senkrechtkanten):
@@ -827,7 +868,7 @@ und konsistente Behandlung analog zum Trog:
   Rabbet-Einführschräge. Nur 2/4 Kanten akzeptiert (beide Y-Seiten).
   Die 2 X-Seiten-Kanten verweigert OCCT konsistent auf 0.3/0.2/0.15 mm,
   weil die 0.5-mm-Armwurzelfillet am Tab-Anschluss (X≈28.8) nur 0.7 mm
-  vom X-Perimeter (X=29.5) entfernt liegt — Tangentenkonflikt. Die 2
+  vom X-Perimeter (X=29.5) entfernt liegt (Tangentenkonflikt). Die 2
   X-Kanten bleiben scharf; das ist kein Druckproblem, MJF zeichnet sie
   sauber ab und sie zeigen zur Rabbet-Schulter hin, nicht zur Hand.
 
@@ -850,7 +891,7 @@ Neue `VERSION`-Konstante im Script-Header, als 0.6 mm tiefe Vertiefung
 +Y-Flanschüberstands graviert. Platziert bei Z = 0 … 0.6 mm, vertikal
 mittig im 10-mm-Überstand.
 
-**Spiegelungs-Fix**: Der erste Wurf nutzte `Plane.XY` als Sketch-Ebene —
+**Spiegelungs-Fix**: Der erste Wurf nutzte `Plane.XY` als Sketch-Ebene;
 der Text war in der +Z-Blickrichtung lesbar, aber bei der effektiven
 Benutzerperspektive (-Z, Apartment-Seite) spiegelverkehrt (Beobachter-Rechts
 kippt von +X auf -X beim Wechsel der Blickseite). Fix: Sketch auf einer
@@ -875,7 +916,7 @@ Passt weiterhin in den 10-mm-Überstand.
 
 **Topologie-Überlegung**: Die Gravur erzeugt viele neue Kanten bei Z ≈ 0
 (Textkonturen). Deshalb wird die Gravur NACH dem `flange_bot_cham`-Chamfer
-ausgeführt — so fasst der Z-Positions-Filter des Chamfers nur die 4
+ausgeführt, sodass der Z-Positions-Filter des Chamfers nur die 4
 Flansch-Perimeter-Kanten und nicht die Textkonturen (OCCT würde Chamfer auf
 Text-Kanten verweigern und den gesamten Batch abbrechen lassen, oder das
 Ergebnis würde visuell unsauber).
@@ -901,7 +942,7 @@ werden. Die Drei-Punkt-Regel ist in CLAUDE.md verankert.
 Systematischer Durchgang durch alle 90°-Kanten und -Übergänge am Körper und
 Deckel, mit explizit gewählten Radien pro Feature. Ziel war es, die
 Druckbarkeit und Langlebigkeit zu verbessern, ohne die funktional relevanten
-Masse (Flansch-Stopper, Dichtflächen, Snap-Geometrie) zu verändern.
+Maße (Flansch-Stopper, Dichtflächen, Snap-Geometrie) zu verändern.
 
 **Angewandte Rundungen und Fasen** (alle in `carbon_filter_build123d.py`
 parametrisiert; Werte in Klammern):
@@ -911,7 +952,7 @@ parametrisiert; Werte in Klammern):
 | Körper-Senkrechtkanten | Fillet | 2.0 mm | bereits vorhanden |
 | Flansch-Unterseite (4 Außenkanten Z=0) | Chamfer | 0.8 mm | Handling, Griffgefühl, kein Absplittern |
 | Flansch-Y-Step (2 gerade Kanten Z=floor) | Fillet | 1.0 mm | Kerbspannung Innenecke |
-| Flansch-Eckenschelfs (4 Bögen Z=floor) | Chamfer-Fallback 0.5 | — | OCCT-Konflikt, akzeptiert |
+| Flansch-Eckenschelfs (4 Bögen Z=floor) | Chamfer-Fallback 0.5 | n. a. | OCCT-Konflikt, akzeptiert |
 | Kavitäts-Bodeninnenkanten (4 Kanten Z=floor) | Fillet | 1.0 mm | Kerbspannung + Entpulvern |
 | Rabbet-Schulterkanten (Z=size_z−rabbet_depth) | Fillet | 0.3 mm | abrupten Step weichen |
 | Snap-Armwurzel | Fillet | 0.5 mm | bereits vorhanden, beibehalten |
@@ -934,8 +975,8 @@ scheitern.
 **Bekannte Limitation (akzeptiert): 4 Flansch-Eckenschelfs**: An den 4
 Körperecken entsteht beim Union von Körper (mit 2 mm vertikalem
 Eckenfillet) und Flansch (rechteckig, ohne eigenes Fillet) ein kleines
-"Shelf" — eine bogenförmige Kante bei Z=floor zwischen der zylindrischen
-Körperecken-Oberfläche und der ebenen Flansch-Oberseite. OCCT verweigert
+"Shelf" (eine bogenförmige Kante bei Z=floor zwischen der zylindrischen
+Körperecken-Oberfläche und der ebenen Flansch-Oberseite). OCCT verweigert
 hier sowohl Fillet als auch Chamfer bei jedem Radius (getestet:
 0.3/0.5/1.0 mm), weil die Tangente zur angrenzenden Zylinderfläche nicht
 konsistent aufgelöst werden kann. Die Stellen sind ~2×2 mm, kosmetisch,
@@ -949,7 +990,7 @@ geringem funktionalem Gewinn.
 Reihenfolgen (Straights-first vs. Arcs-first für den Flansch-Y-Step).
 Ergebnis: **Straights zuerst** (2/2 Kanten filetieren bei 1.0 mm
 erfolgreich), Arcs danach (4/4 werden vom Fallback übersprungen). Umgekehrt
-gelingen 2/4 Arcs, aber dann scheitern die Straights komplett — weil
+gelingen 2/4 Arcs, aber dann scheitern die Straights komplett, weil
 die erfolgreiche Arc-Fillet-Operation die Nachbar-Topologie verändert.
 Straights-first maximiert den sichtbaren Verbesserungsgewinn auf den
 langen Y-Kanten, wo die Kerbspannungsreduktion am meisten bringt.
@@ -995,18 +1036,18 @@ Deckel-Rastnase hatte keinen Durchbruch zum Einrasten. Fix: Vorzeichen
 korrigiert → beide Slots schneiden jetzt symmetrisch durch.
 
 **Fingermulde (40 × 8 × 1.2 mm) entfernt**: Auf Niveau der Bodenaußenseite
-war sie ergonomisch sinnlos — eine flache Vertiefung ohne Unterkante zum
-Hinterhaken. Die 5 mm Y-Flansch-Überstände (oben und unten an der
+war sie ergonomisch sinnlos (eine flache Vertiefung ohne Unterkante zum
+Hinterhaken). Die 5 mm Y-Flansch-Überstände (oben und unten an der
 Apartment-Seite) bieten den natürlichen Fingergriff: Daumen oben,
 Zeigefinger unten, direkter Auszug. Keine extra Geometrie nötig, Boden
 bleibt strukturell geschlossener.
 
 **Hex-Raster 8 → 10 mm flats**: Offenfläche steigt von 44 % auf 48 % der
 Kavitätsfläche. Der Gewinn ist moderat, weil die 4 mm Margin (MJF-Verzug)
-den Rand dominiert — dennoch besser für freies Pulverrieseln und optisch
+den Rand dominiert, dennoch besser für freies Pulverrieseln und optisch
 aufgeräumter. Screen-ΔP bei 0.5 m/s Face Velocity unter 1 Pa in beiden
 Varianten, also nicht strömungslimitierend (Bett dominiert mit 50–80 Pa).
-Stegbreite bleibt 1.2 mm — gut über MJF-Minimum 1.0 mm, konservativ.
+Stegbreite bleibt 1.2 mm (gut über MJF-Minimum 1.0 mm, konservativ).
 
 **Flanschüberstand 5 → 10 mm**: Der bisherige 5-mm-Überstand reichte als
 Stopper, bot aber wenig Fingerauflage (die Fingerkuppe braucht ~8 mm
@@ -1022,7 +1063,7 @@ Seite) den eigentlichen Zweck verfehlt: **die Luft muss durch das
 Kohlebett, nicht daran vorbei**. Neue Konstruktion:
 
 - Hex-Gitter auf **Boden und Deckel** (Z-Flächen)
-- Z wird zur Luftstromachse — beim Einbau wird die Kassette um 90° gekippt,
+- Z wird zur Luftstromachse: beim Einbau wird die Kassette um 90° gekippt,
   sodass Z horizontal zur Schachttiefe wird
 - Neue Nennmaße: `size_z = 40 mm` (Luftweg), `size_y = 93 mm`
   (Schachthöhe), `size_x = 62 mm` (unverändert)
@@ -1033,7 +1074,7 @@ Kohlebett, nicht daran vorbei**. Neue Konstruktion:
 Boden mit Fingermulde nach vorne in die Wohnung. Gründe:
 
 - Beim Ziehen an der Fingermulde kommt die gesamte Kassette mit, nie nur
-  der Deckel. Umgekehrt würde der Zug ausser der Reibung auch direkt die
+  der Deckel. Umgekehrt würde der Zug außer der Reibung auch direkt die
   Rastnasen belasten und die Kassette in sich auseinanderziehen können.
 - Der Luftstrom (hinten → vorne) drückt den Deckel in den Rabbet-Sitz,
   nicht heraus.
@@ -1041,7 +1082,7 @@ Boden mit Fingermulde nach vorne in die Wohnung. Gründe:
 **Einschub-Stopper als Bodenflansch**: Ein umlaufender Flansch am Boden
 (Z = 0 … 2.2 mm) ist breiter als die harte Schachtöffnung und fängt an
 der Schacht-Frontkante. Erste Version hatte den Flansch rundum 5 mm
-vergrößert (72 × 103 mm) — das überschreitet jedoch die 70 mm
+vergrößert (72 × 103 mm); das überschreitet jedoch die 70 mm
 X-Hartöffnung und blockiert den Einschub. Korrigiert: Flansch nur in Y
 verbreitert (62 × 103 × 2.2 mm), X bleibt auf Körperbreite. Die 3 mm
 Y-Überstand oben und unten reichen zum Einfangen; in X geht der Flansch
@@ -1052,9 +1093,9 @@ Schachtkante (User-Limit 5 mm).
 harten Schachtwände oben/unten. Dort werden Moosgummistreifen aufgeklebt
 (user-applied, nicht gedruckt), um axiale Leckluft am Filterbett vorbei
 zu verhindern. Die Y-Flächen werden deshalb glatt und durchbruchfrei
-konstruiert — keine Hex, keine Snap-Schlitze.
+konstruiert (keine Hex-Durchbrüche, keine Snap-Schlitze).
 
-**Armwurzel-Fillet — robuste Kantenauswahl**: Der vorherige
+**Armwurzel-Fillet (robuste Kantenauswahl)**: Der vorherige
 Kantenselektor (`filter_by_position` auf Z-Höhe) griff auch die
 Lid-Perimeterkanten und warf damit gelegentlich ValueError. Neu: pro
 Arm eine XY-Bounding-Box, und nur Kanten deren Mittelpunkt innerhalb
@@ -1091,13 +1132,13 @@ Foto und Benutzerangaben verifiziert):
 | `size_y` | 45 | 40 | Optimum aus Ergun-ΔP und AC-Kapazität bei aktiven Absaugungen |
 | Snap-Durchbrüche | 4 (alle Seiten) | 2 (nur X) | Y-Flächen = Hex-Luftweg, Z-Flächen = an den harten Schachtwänden |
 | Rastnasen am Deckel | 4 | 2 | Entsprechend |
-| Fingermulde vorn | — | 25 × 6 × 1.2 mm | Herausziehen aus dem Schacht |
+| Fingermulde vorn | n. a. | 25 × 6 × 1.2 mm | Herausziehen aus dem Schacht |
 
 **Begründung Tiefe 40 mm**: Bei Kassettenquerschnitt ~48 cm² und 6
 parallelen Pfaden pendelt sich die Strömung durch AC-Bett bei
 Bad-/Küchenabsaugung (40–100 Pa statisch) auf ~0.5 m/s Face Velocity
-ein. Ergun-ΔP bei 30 mm Bett (nach Wänden und Filtervlies) ≈ 75 Pa —
-verträglich. Kohle-Masse ~78 g/Kassette → ~6 Monate Standzeit in
+ein. Ergun-ΔP bei 30 mm Bett (nach Wänden und Filtervlies) ≈ 75 Pa
+(verträglich). Kohle-Masse ~78 g/Kassette → ~6 Monate Standzeit in
 normaler Wohnluft. Verworfene Alternativen:
 
 - 45 mm (Status quo): ~110 Pa ΔP, fängt an Absaugung zu drosseln
@@ -1136,12 +1177,12 @@ Mehrere parametrische Änderungen am `carbon_filter_build123d.py`:
 
 | Parameter | Vorher | Nachher | Grund |
 |---|---|---|---|
-| `wall` | 1.8 mm | 2.2 mm | Nach Rabbet-Schulter blieb nur 0.3 mm Wand — nicht druckbar |
+| `wall` | 1.8 mm | 2.2 mm | Nach Rabbet-Schulter blieb nur 0.3 mm Wand (nicht druckbar) |
 | `floor` | 1.8 mm | 2.2 mm | Symmetrie zu `wall` |
 | `fit_clear` | 0.15 mm | 0.30 mm | MJF-Standard (±0.3 mm Maßtoleranz) |
 | `hex_margin_*` | 3.0 mm | 4.0 mm | Mehr Rahmenmaterial um Hex-Perforation |
 | `outer_fillet` | 1.5 mm | 2.0 mm | Haptik und Oberfläche |
-| `hook_root_fil` | — | 0.5 mm | Neu: Kerbspannungsreduktion am Armansatz |
+| `hook_root_fil` | n. a. | 0.5 mm | Neu: Kerbspannungsreduktion am Armansatz |
 
 **Rabbet-Geometrie**: Die bisherige Version cuttete den OUTER-Ring des
 Wandabschlusses, was eine stehende 0.3 mm-Innenlippe hinterließ. Neue
@@ -1149,7 +1190,7 @@ Logik: das Rabbet WEITET die Kavität am oberen Ende (Rechteck größer als
 Kavitäts-Rechteck, cut `rabbet_depth` tief). Ergibt eine saubere Schulter
 von `shelf_w` Breite, auf der der Deckel aufsitzt.
 
-**Snap-Mechanik**: Grundsätzlich umgestellt auf den Ansatz „Durchbrüche in
+**Snap-Mechanik**: Grundsätzlich umgestellt auf den Ansatz "Durchbrüche in
 Außenwand + Lippen schnappen durch". Verworfene Alternativen:
 
 - _Interner Catch an Cavity-Wand-Nut_: benötigt Horizontal-Nut, klassisches

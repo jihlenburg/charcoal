@@ -1,19 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="310" viewBox="0 0 640 310">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="350" viewBox="0 0 880 350">
   <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#111827"/>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+      <path d="M0,0.5 L8.5,4.5 L0,8.5 z" fill="#0f172a"/>
     </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+      <path d="M0,0.5 L8.5,4.5 L0,8.5 z" fill="#0284c7"/>
+    </marker>
+    <pattern id="pellets" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#e2e8f0"/>
+      <circle cx="3" cy="3" r="1.7" fill="#64748b" fill-opacity="0.45"/>
+      <circle cx="8" cy="7.5" r="1.7" fill="#475569" fill-opacity="0.45"/>
+    </pattern>
   </defs>
-  <rect x="0" y="0" width="640" height="310" fill="#ffffff"/>
-  <text x="24" y="34" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#111827">Detail: aktive Schnapperseite (v1.1.6-eco)</text>
-  <text x="24" y="58" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#374151">Schnittprinzip im X-Z: starre Trogwand, elastische Rastnase am Deckel.</text>
-  <polygon points="411.1,167.0 423.8,167.0 423.8,14.0 411.1,14.0" fill="#d1d5db" stroke="#4b5563" stroke-width="2"/>
-  <polygon points="411.1,121.3 423.8,121.3 423.8,113.8 411.1,113.8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5"/>
-  <polygon points="401.7,14.0 411.1,14.0 411.1,130.2 416.8,119.0 416.8,116.0 411.1,102.5 411.1,14.0" fill="#6ee7b7" fill-opacity="0.35" stroke="#059669" stroke-width="2" stroke-dasharray="6 4"/>
-  <polygon points="395.4,14.0 404.9,14.0 404.9,130.2 410.5,119.0 410.5,116.0 404.9,102.5 404.9,14.0" fill="#34d399" fill-opacity="0.90" stroke="#047857" stroke-width="2"/>
-  <line x1="347" y1="195" x2="305" y2="195" stroke="#111827" stroke-width="2.5" marker-end="url(#arrow)"/>
-  <text x="362" y="200" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#374151">Elastische X-Auslenkung ~0.8 mm</text>
-  <text x="24" y="96" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#374151">Hellgrün gestrichelt: freie Rastnase vor Kontakt</text>
-  <text x="24" y="116" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#374151">Grün: eingefederte Rastnase während des Eindrückens</text>
-  <text x="24" y="136" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#374151">Nach der Slotkante springt die Nase wieder nach außen.</text>
+  <rect x="0" y="0" width="880" height="350" fill="#ffffff"/>
+  <text x="26" y="38" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Detail: Selbstlösender +X-Schnapper</text>
+  <text x="26" y="61" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#475569">FDM-Eco v1.1.6-eco (PLA / PLA+) · Schnitt durch Rastarm und Durchgangsschlitz</text>
+  <rect x="26" y="80" width="446" height="122" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <rect x="44" y="98" width="26" height="14" rx="3" fill="#6ee7b7" fill-opacity="0.4" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="82" y="110" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#1e293b">Ruhelage / verriegelt im Durchgangsschlitz</text>
+  <rect x="44" y="128" width="26" height="14" rx="3" fill="#34d399" fill-opacity="0.92" stroke="#047857" stroke-width="2"/>
+  <text x="82" y="140" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#1e293b">Max. Einfederung beim Schließen (~0.83 mm nach innen)</text>
+  <rect x="44" y="158" width="26" height="14" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>
+  <text x="82" y="170" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#1e293b">Starre +X-Trogwand mit Rabbet-Sitz und Schlitzkante</text>
+  <rect x="26" y="216" width="446" height="110" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="44" y="242" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Werkzeugloses Ein-Finger-Öffnen über Auslöserampe:</text>
+  <text x="44" y="265" font-family="Arial, Helvetica, sans-serif" font-size="12.5" fill="#334155">Arm 15.5 × 1.26 mm · Rastüberstand 0.75 mm · Auslöserampe 1.8 mm</text>
+  <text x="44" y="287" font-family="Arial, Helvetica, sans-serif" font-size="12.5" fill="#334155">Beim Anheben an der mittigen Zuglippe gleitet die obere Schräge</text>
+  <text x="44" y="306" font-family="Arial, Helvetica, sans-serif" font-size="12.5" fill="#334155">an der Schlitzoberkante ab und drückt den Arm selbsttätig nach innen.</text>
+  <rect x="494" y="80" width="362" height="246" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <polygon points="656.0,282.9 671.1,282.9 671.1,102.0 663.6,102.0 663.6,116.4 656.0,116.4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+  <polygon points="656.0,245.1 671.1,245.1 671.1,236.1 656.0,236.1" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <polygon points="588.5,116.4 661.3,116.4 661.3,102.0 588.5,102.0" fill="#34d399" fill-opacity="0.92" stroke="#047857" stroke-width="2"/>
+  <polygon points="644.7,116.4 656.0,116.4 656.0,255.9 662.8,242.4 662.8,238.8 656.0,222.6 656.0,116.4" fill="#6ee7b7" fill-opacity="0.38" stroke="#059669" stroke-width="2" stroke-dasharray="6 3"/>
+  <polygon points="644.7,116.4 656.0,116.4 648.5,255.9 655.2,242.4 655.2,238.8 648.5,222.6 656.0,116.4" fill="#34d399" fill-opacity="0.90" stroke="#047857" stroke-width="2"/>
+  <line x1="633.9" y1="240.6" x2="597.9" y2="240.6" stroke="#0f172a" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="591.9" y="244.6" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#0f172a">~0.8 mm</text>
+  <text x="680.1" y="229.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#334155">Auslöserampe</text>
+  <text x="680.1" y="244.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569">+X-Schlitz</text>
 </svg>

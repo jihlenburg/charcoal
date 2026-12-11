@@ -12,41 +12,23 @@ Parametrische zweiteilige Filterkassette (Grundkörper mit integriertem Bodenfla
 | ![Exploded render of the MJF filter cassette](docs/assets/charcoal_filter_v1_1_6_render.png) | ![Exploded render of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_6_eco_render.png) |
 | Quelle: [`carbon_filter_build123d.py`](./carbon_filter_build123d.py)<br>3D-Vorschau auf GitHub: [`trough.stl`](./output/STL/trough.stl) · [`lid.stl`](./output/STL/lid.stl) | Quelle: [`carbon_filter_fdm_eco.py`](./carbon_filter_fdm_eco.py) (100 % supportfrei, −29.6 % Volumen)<br>3D-Vorschau auf GitHub: [`trough.stl`](./output/eco/STL/trough.stl) · [`lid_print_ready.stl`](./output/eco/STL/lid_print_ready.stl) |
 
-## Funktionsprinzip und Einbau
+## Funktionsprinzip und Auslegung
 
-### Luftweg und Innenaufbau
+### Luftweg und Einbaukontext
 
 Die Luft durchströmt die Kassette entlang der Skript-Z-Achse vom Deckel durch das Aktivkohlebett zum Boden:
 
 ```
-Hex-Deckel → 3 mm Filtervlies → Anti-Bauch-Bars / Aktivkohlebett (29.3 mm) → 3 mm Filtervlies → Hex-Boden
+Deckelgitter → 3 mm Filtervlies → Anti-Bauch-Bars / Aktivkohlebett (~29–31 mm) → 3 mm Filtervlies → Bodengitter
 ```
 
-Die beiden Vlieslagen halten das Granulat zurück und fangen Grobstaub ab. Drei interne Querstege (Anti-Bauch-Bars) unterhalb des oberen Vlieses verbinden die langen Seitenwände und begrenzen deren Ausbuchtung beim Befüllen.
+Der Lüftungsschacht am Fensterrahmen besitzt `70 mm` harte Innenbreite (beidseitig ca. `5 mm` Schaumstoff, also ~`80 mm` weich), `100 mm` harte Höhe und `100 mm` Tiefe. Drei aktive Wohnungsabsaugungen ziehen Außenluft von hinten nach vorne durch sechs parallele Pfade (3 Fenster × 2 Schächte).
 
-### Einbaukontext im Fensterschacht
-
-Der Lüftungsschacht am Fensterrahmen hat 70 mm harte Innenbreite (mit beidseitig ca. 5 mm Schaumstoff, also ~80 mm weich), 100 mm harte Höhe und 100 mm Tiefe. Drei aktive Wohnungsabsaugungen ziehen Außenluft von hinten nach vorne durch insgesamt sechs parallele Pfade (3 Fenster × 2 Schächte).
-
-Beim Einbau wird die Kassette um 90° gekippt, sodass Z horizontal in Schachttiefe liegt. Der **Deckel zeigt nach hinten** (Außenluftseite), der **Boden mit Flansch nach vorne** (Wohnungsseite):
-
-- Der Bodenflansch überragt den Körper nur vertikal in Y (65 × 115 mm gegenüber 70 × 100 mm harter Schachtöffnung). Er passiert die 70-mm-Breite frei, schlägt mit je 10 mm Überstand oben und unten an der Schachtfront an und steht nur `floor = 2.2 mm` in den Raum (Grenzwert: 5 mm).
-- Beim Herausziehen an den beiden Y-Flanschüberständen (Daumen oben, Zeigefinger unten) wird immer der gesamte Grundkörper gezogen, niemals nur der Deckel.
-- Die Strömungsrichtung von hinten nach vorne drückt den Deckel zusätzlich in seinen Sitz.
-
-**Abdichtung im Schacht:** Auf die glatten, durchbruchfreien Y-Außenflächen (oben und unten im Schacht, Kontakt zu harten Wänden) werden vor dem Einschieben Moosgummistreifen geklebt, die axial gegen Bypass-Luft abdichten. Die X-Außenflächen mit den Schnapper-Schlitzen und der flachen Hakentasche komprimieren den seitlichen Schachtschaumstoff und dichten darüber ab.
-
-### Befüllung und Deckelbedienung (Kassette stehend, Deckel oben)
-
-1. Finger in die mittige Wandfreistellung auf der `+X`-Seite legen und den Deckel an der Zuglippe anheben. Beide Schnapper gleiten über ihre Auslöserampe selbsttätig nach innen, während die `-X`-Hakenleiste den Deckel als Scharnierseite führt. Nach dem Hochklappen den Deckel leicht Richtung `+X` schieben (~1.05 mm) und abheben.
-2. 3-mm-Filtervlies auf den Hex-Boden einlegen.
-3. Aktivkohlepellets bis unter die Anti-Bauch-Bars einfüllen (~29.3 mm Schütthöhe, ~72 g bei 450 kg/m³ Schüttdichte).
-4. Zweites 3-mm-Filtervlies auflegen; zwischen den Anti-Bauch-Bars und der Deckelunterseite stehen 4.0 mm Spalt (ca. 1 mm Reserve) zur Verfügung.
-5. Deckel zuerst schräg mit der passiven `-X`-Hakenleiste in die Gegentasche einhängen, herunterklappen und auf der `+X`-Seite eindrücken, bis beide Rastnasen hörbar einrasten.
+Im Schacht steht die Kassette um 90° aufgerichtet, sodass `Z` horizontal in Schachttiefe zeigt: der **Deckel liegt hinten** (Außenluftseite), der **Boden mit Flansch vorne** (Wohnungsseite). Dadurch drückt der Luftstrom den Deckel zusätzlich in seinen Sitz, und beim Herausziehen am Frontflansch kommt immer der gesamte Grundkörper mit.
 
 ### Tiefenauslegung (`size_z`)
 
-Die Bautiefe von 40 mm balanciert Aktivkohlekapazität und Druckverlust über den nutzbaren Bettquerschnitt `cavity_x × cavity_y = 60.6 × 90.6 mm` (~55 cm²) bei sechs parallelen Zuluftpfaden.
+Die Bautiefe von `40 mm` balanciert Aktivkohlekapazität und Druckverlust über den nutzbaren Bettquerschnitt `cavity_x × cavity_y = 60.6 × 90.6 mm` (~`55 cm²`, FDM-Eco ~`56.5 cm²`) bei sechs parallelen Zuluftpfaden.
 
 Druckverlust im Granulatbett nach Ergun (3-mm-Pellets, Porosität `ε ≈ 0.4`):
 
@@ -56,7 +38,51 @@ Druckverlust im Granulatbett nach Ergun (3-mm-Pellets, Porosität `ε ≈ 0.4`):
 | 1.0 m/s | ~8 Pa |
 | 1.5 m/s | ~17 Pa |
 
-Mit **29.3 mm** Bettiefe fasst jede Kassette ~72 g Aktivkohle (~425 g über alle sechs Schächte), was in normaler Wohnluft für rund 6 Monate Standzeit reicht. Am realistischen Arbeitspunkt (~0.5 m/s) liegt der Druckverlust bei ca. 50–80 Pa und passt damit zu üblichen Bad- und Küchenabsaugungen (typisch 40–100 Pa statisch). Bei stärkeren Lüftern lässt sich `size_z` für längere Wechselintervalle auf 45–55 mm erhöhen.
+Mit **29.3 mm** Bettiefe (MJF) bzw. **30.8 mm** (FDM-Eco) fasst jede Kassette ~`72–78 g` Aktivkohle (~`430–470 g` über alle sechs Schächte), ausreichend für rund 6 Monate Standzeit in normaler Wohnluft. Am Arbeitspunkt (~`0.5 m/s`) liegt der Druckverlust bei ca. `50–80 Pa` und harmoniert mit üblichen Bad- und Küchenabsaugungen (`40–100 Pa` statisch). Bei stärkeren Lüftern lässt sich `size_z` auf `45–55 mm` erhöhen.
+
+## Zusammenbau, Befüllung und Wartung
+
+![Handhabung, Befüllung, Schacht-Einbau und Öffnen der Filterkassette](docs/assets/charcoal_filter_assembly_guide.jpg)
+
+### Benötigtes Verbrauchsmaterial (pro Kassette)
+
+| Komponente | Empfohlene Spezifikation | Zuschnitt / Menge MJF (`1.1.6`) | Zuschnitt / Menge FDM-Eco (`1.1.6-eco`) |
+|---|---|---|---|
+| Bodenvlies | Filtervlies G3/G4, `3 mm` unkomprimiert | `1× 60 × 90 mm` | `1× 61 × 91 mm` |
+| Obervlies | Filtervlies G3/G4, `3 mm` (`~2 mm` Randluft zu Haken/Schnappern) | `1× 56 × 90 mm` | `1× 57 × 91 mm` |
+| Aktivkohle | Formkohle-Pellets `Ø 3–4 mm` (z. B. CTC ≥ 60, entstaubt) | `~72 g` (`29.3 mm` Schütthöhe) | `~78 g` (`30.8 mm` Schütthöhe) |
+| Axialdichtung | Selbstklebendes EPDM-/Zellkautschukband (Moosgummi) | `2× 95 × 35 × 3 mm` (auf glatte `Y`-Flächen) | `2× 95 × 35 × 3 mm` (auf glatte `Y`-Flächen) |
+
+### Schritt 1: Vlies und Aktivkohle einfüllen
+
+Kassette flach mit dem Flansch nach unten auf eine feste Unterlage stellen (Deckel abgenommen):
+
+1. **Bodenvlies einlegen:** Das größere Vliesstück flach auf den Boden legen, sodass sämtliche Gitteröffnungen vollständig abgedeckt sind.
+2. **Aktivkohle einfüllen:** Pellets lose bis knapp an die Unterkante der drei internen Anti-Bauch-Querstege einstreuen (`Z ≈ 32–33 mm`). Den Trog leicht seitlich antippen, damit sich die Schüttung gleichmäßig setzt; nicht gewaltsam gegen die langen Seitenwände stopfen.
+3. **Obervlies auflegen:** Das etwas schmalere Obervlies *oben auf* die drei Anti-Bauch-Querstege in den `4.0-mm`-Spalt zur Deckelunterseite legen. Darauf achten, dass links die `-X`-Hakentasche und rechts die beiden `+X`-Schnapperbahnen frei bleiben und kein Vliesrand in den Rabbet-Sitz ragt.
+
+### Schritt 2: Deckel werkzeuglos schließen (Hook-first)
+
+Der Deckel ist asymmetrisch verriegelt und wird immer **zuerst auf der Hakenseite (`-X`) eingehängt**:
+
+1. **Passive `-X`-Seite einfädeln:** Deckel um ca. `10–15°` geneigt ansetzen und die durchgehende `-X`-Hakenleiste in die flache zweistufige Tasche der linken Trogwand führen.
+2. **Herunterklappen:** Deckel um die eingehakte Hakenleiste wie an einem Scharnier flach auf die Rabbet-Schulter schwenken.
+3. **Aktive `+X`-Seite einrasten:** Auf der rechten Deckelkante über den beiden Schnappern (`Y = ±18 mm`) von oben nach unten drücken, bis die Rastnasen elastisch (~`0.8–0.9 mm`) einfedern und mit hörbarem Klick in die beiden Außenschlitze schnappen. Die Deckeloberseite schließt danach bündig mit dem Trogrand ab.
+
+![Montagesequenz im X-Z-Schnitt (MJF PA12)](output/assembly/lid_trough_assembly_sequence_v1_1_6.svg)
+
+![Detail des selbstlösenden +X-Schnappers (MJF PA12)](output/assembly/lid_trough_snap_detail_v1_1_6.svg)
+
+### Schritt 3: Abdichten und in den Fensterschacht einsetzen
+
+1. **Moosgummi aufkleben:** Auf die beiden glatten, durchbruchfreien oberen und unteren `Y`-Außenflächen je einen Moosgummistreifen kleben. Die breiten `X`-Seiten mit den Schnapper-Schlitzen bleiben frei, weil sie im Schacht direkt den beidseitigen `5-mm`-Schachtschaumstoff komprimieren.
+2. **Mit Deckel voran einschieben:** Kassette um `90°` aufrichten und **mit dem Deckel zuerst** (Richtung Außenluft) gerade in die `70 × 100 mm`-Schachtöffnung schieben, bis die beiden `10-mm`-Flanschüberstände (`65 × 115 mm`) oben und unten an der Wohnungsseite anliegen. Die Kassette ragt dann nur um die Flanschstärke (`2.2 mm` bei MJF bzw. `1.6 mm` bei FDM-Eco, deutlich unter dem `5-mm`-Limit) in den Raum; auf dem oberen `+Y`-Überstand bleibt die Versionsprägung lesbar.
+
+### Schritt 4: Einhändig öffnen und Filterwechsel (~alle 6 Monate)
+
+1. **Aus dem Schacht ziehen:** Oben und unten mit Daumen und Zeigefinger hinter die `10-mm`-Flanschüberstände greifen und die Kassette gerade nach vorne herausziehen.
+2. **Mit einem Finger entriegeln:** Kassette flach auf den Tisch legen, mit der Fingerkuppe in die mittige `+X`-Wandfreistellung unter die kleine Zuglippe fassen und leicht nach oben ziehen (~`8–11 N` bei MJF-PA12, ~`4–5 N` bei FDM-PLA). Über die `2.8 mm` bzw. `1.8 mm` lange obere Auslöserampe gleiten beide Rastnasen selbsttätig nach innen, ohne dass die Schnapper separat eingedrückt werden müssen.
+3. **Aushängen und neu befüllen:** Nach dem Aufklappen den Deckel ca. `1 mm` Richtung `+X` verschieben, aus der `-X`-Tasche heben, erschöpfte Aktivkohle entsorgen und Vlieslagen bei sichtbarer Staubbeladung tauschen.
 
 ## Geometrie und Mechanik
 
@@ -142,11 +168,7 @@ Prüft die exportierten Voll-STLs (`lid.stl` gegen `trough.stl`) als Starrkörpe
 - Vertikale Einfädelbahn in die Kipplage: kollisionsfrei
 - Schließrotation in die Endlage: **0 Punkte** harter Restpenetration außerhalb der Schnapper; die verbleibende Interferenz (`snap ~0.94 mm`) beschränkt sich auf das beabsichtigte elastische Einfedern der beiden `+X`-Rastnasen
 
-`fem/assembly_sequence_svg.py` visualisiert diesen Montageablauf in zwei Vektorblättern (`output/assembly/lid_trough_assembly_sequence_v1_1_6.svg` und `output/assembly/lid_trough_snap_detail_v1_1_6.svg`):
-
-![MJF Montagefolge](output/assembly/lid_trough_assembly_sequence_v1_1_6.svg)
-
-![MJF Schnapper-Detail](output/assembly/lid_trough_snap_detail_v1_1_6.svg)
+Die zugehörigen X-Z-Schnittblätter (`output/assembly/lid_trough_assembly_sequence_v1_1_6.svg` und `output/assembly/lid_trough_snap_detail_v1_1_6.svg`, erzeugt über `fem/assembly_sequence_svg.py`) sind oben im Abschnitt [Schritt 2: Deckel werkzeuglos schließen](#schritt-2-deckel-werkzeuglos-schließen-hook-first) eingebunden.
 
 ## MJF-Auslegung und Materialwahl
 
@@ -307,7 +329,7 @@ Das Repository trennt zwischen Hardware-Design und Software-Tooling (Details in 
 - `scripts/check_readme_sync.py`: automatischer Abgleich der Versions- und Geometriewerte beider CAD-Scripts mit dem README
 - `scripts/fem_baseline_diff.py`: Regressionsvergleich der MJF-FEM-Ergebnisse gegen `output/FEM/baseline/`
 - `scripts/render_readme_image.py`: Blender/Cycles- bzw. VTK-Rendering der Produktbilder (`--profile mjf|eco`)
-- `docs/assets/`: gerenderte Explosionsbilder für MJF-Referenz und FDM-Eco-Variante
+- `docs/assets/`: gerenderte Explosions- und Druckbettbilder sowie die 4-stufige Montage- und Einbau-Infografik (`charcoal_filter_assembly_guide.jpg`)
 - `output/STEP/` und `output/STL/`: aktuelle BRep- und geheilte Druckdateien der MJF-Referenz (`trough.*`, `lid.*`)
 - `output/eco/STEP/` und `output/eco/STL/`: BRep- und geheilte Binär-STLs der FDM-Eco-Variante (`trough.stl`, `lid.stl`, `lid_print_ready.stl`)
 - `output/eco/assembly/` und `output/eco/FEM/plots/`: SVG-Montageblätter und Ausbeulungs-Heatmaps der FDM-Eco-Variante

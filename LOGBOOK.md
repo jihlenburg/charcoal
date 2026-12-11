@@ -4,6 +4,26 @@ Absteigend chronologisches Protokoll der Design-, Material- und Toolchain-Entsch
 
 ## 2026-12-11
 
+### Zusammenbau-, Befüll- und Wartungs-Dokumentation samt Grafiken überarbeitet
+
+Die bisherige Kurzanleitung zur Befüllung im README wurde zu einem vollständigen
+Praxisleitfaden (`Zusammenbau, Befüllung und Wartung`) mit Zuschnitttabelle für
+Filtervlies, Aktivkohle und Moosgummi sowie vier klar getrennten Arbeitsschritten
+(Befüllen, Hook-first-Schließen, Abdichten & Schacht-Einbau mit Deckel voraus,
+einhändiges Öffnen beim Granulatwechsel) ausgebaut.
+
+Grafische Überarbeitung:
+
+- Neue 4-stufige isometrische Handhabungs- und Einbau-Infografik
+  (`docs/assets/charcoal_filter_assembly_guide.jpg`) erstellt und direkt im
+  Anleitungsabschnitt eingebunden.
+- Technische X-Z-Schnittblätter in `fem/assembly_sequence_svg.py` für beide
+  Profile (`mjf` und `eco`) komplett neu aufgebaut: getrennte Kopf-, Zeichen-
+  und Beschriftungszonen ohne Text-/Polygon-Überlappungen, maßstäbliche
+  Darstellung des Innenaufbaus (Bodenvlies, Aktivkohleschüttung,
+  Anti-Bauch-Querbar inkl. 45°-Knotenblechen, Obervlies) sowie neu gegliedertes
+  Schnapper-Detailblatt mit Legende und Auslöserampen-Erklärung.
+
 ### FDM-Eco-Variante für PLA / PLA+ ergänzt (`v1.1.6-eco`)
 
 Für den kostengünstigen, schnellen Heimdruck ohne Druckdienstleister wurde

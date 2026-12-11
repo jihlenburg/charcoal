@@ -38,6 +38,11 @@ _(leer)_
 
 ## Erledigt
 
+- [x] Zusammenbau-, Befüll- und Wartungs-Dokumentation samt Grafiken überarbeitet (2026-12-11):
+      - neuer Praxisleitfaden in `README.md` mit Zuschnitttabelle (Bodenvlies, Obervlies, Aktivkohle, Moosgummi) und 4-Stufen-Anleitung (Befüllen, Hook-first-Schließen, Abdichten & Schacht-Einbau mit Deckel voraus, einhändiges Öffnen)
+      - 4-stufige isometrische Handhabungs- und Einbau-Infografik `docs/assets/charcoal_filter_assembly_guide.jpg` erstellt und eingebunden
+      - `fem/assembly_sequence_svg.py` für `mjf` und `eco` komplett neu gestaltet (überlappungsfreie Karten-/Legendenstruktur, Darstellung von Vlieslagen, Kohleschüttung und Anti-Bauch-Querbars im Schnitt)
+
 - [x] FDM-Eco-Variante für PLA / PLA+ erstellt und FEM-validiert, `v1.1.6-eco` (2026-12-11):
       - neues CAD-Script `carbon_filter_fdm_eco.py` (`./run cad-eco`) mit Export nach `output/eco/STEP/` und `output/eco/STL/` (`trough.stl`, `lid.stl`, `lid_print_ready.stl`) sowie Blender/Cycles-Render `docs/assets/charcoal_filter_v1_1_6_eco_render.png`
       - Wandstärke auf `1.68 mm` (`4 × 0.42 mm` Perimeter) und Boden/Deckel auf `1.60 mm` (`8 × 0.20 mm` Layer) verschlankt: Gesamtvolumen sinkt um **29.6 %** (`41.65 → 29.33 cm³`, ~`36.4 g` PLA), Kohlebett wächst auf `30.8 mm` (~`78 g`)

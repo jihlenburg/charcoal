@@ -89,7 +89,7 @@ set_port(3939)
 # ---------------------------------------------------------------------------
 # Version (engraved onto the +Y flange overhang, apartment-facing side)
 # ---------------------------------------------------------------------------
-VERSION = "1.1.6"
+VERSION = "1.1.7"
 version_font = 5.0       # mm — fits the 10 mm Y-overhang comfortably
 version_depth = 0.6      # mm — recessed engraving; MJF prints this crisp
                          # without weakening the 2.2 mm flange floor
@@ -172,12 +172,13 @@ grip_notch_min_wall = 1.0
 grip_notch_cut = wall + grip_notch_plane_offset - grip_notch_min_wall
 
 # Internal anti-spread ties: permanent crossbars inside the trough envelope.
-# FEM showed the free upper rim is the weak mode; these bars tie the two long
-# X walls together near the top without adding anything outside the 65 mm fit.
-# They sit below the passive hook rail and away from the two snap-arm lanes.
+# Placed at mid-cavity height (17.0 mm below the lid underside) so activated
+# carbon pellets flow around and above the bars, leaving 17.0 mm of
+# unobstructed vertical headroom for variable fill height and top-fleece
+# pre-compression while stiffening both the open trough and closed assembly.
 anti_bulge_tie_width_y = 2.2
 anti_bulge_tie_height_z = 1.4
-anti_bulge_tie_lid_gap = 4.0
+anti_bulge_tie_lid_gap = 17.0
 anti_bulge_tie_y_offsets = (-36.0, 0.0, 36.0)
 
 # DFM (Design-for-Manufacturability) radii applied after the main solid
@@ -848,8 +849,8 @@ print(f"Residual wall at rabbet:  {residual_wall:.2f} mm")
 print(f"Anti-spread ties:         {len(anti_bulge_tie_y_offsets)} bars, "
       f"{anti_bulge_tie_width_y:.1f}×{anti_bulge_tie_height_z:.1f} mm "
       f"at Z={anti_bulge_tie_z0:.1f}…{anti_bulge_tie_top_z:.1f}")
-print(f"Tie-to-lid fleece gap:    {arm_top_z - anti_bulge_tie_top_z:.1f} mm "
-      f"(for {fleece_thk:.1f} mm top fleece)")
+print(f"Tie-to-lid headroom:      {arm_top_z - anti_bulge_tie_top_z:.1f} mm "
+      f"(unobstructed fill & fleece compression zone above bars)")
 print(f"Lid clearance per side:   {fit_clear:.2f} mm")
 print(f"Hex holes (per face):     {len(hex_pattern)}")
 print(f"Snap arm max strain:      {strain*100:.2f} %")

@@ -133,6 +133,11 @@ CHECKS: list[Check] = [
         lit(r"\*\*<V> mm\*\* hoch in Z"),
         "bar Z-height",
     ),
+    Check(
+        "anti_bulge_tie_lid_gap",
+        lit(r"<V> mm unter der Deckelunterseite"),
+        "bar gap below lid",
+    ),
 
     # ---- Snap (active side) ----------------------------------------------
     Check("hook_arm", lit(r"<V> mm Armdicke"), "snap arm thickness"),
@@ -195,6 +200,11 @@ ECO_CHECKS: list[Check] = [
     Check("hook_length", lit(r"Eco-Schnapper <V> mm lang"), "eco snap arm length"),
     Check("hook_arm", lit(r"<V> mm Arm \(3 Perimeter\)"), "eco snap arm thickness"),
     Check("hook_protr", lit(r"<V> mm Nase"), "eco snap nose protrusion"),
+    Check(
+        "anti_bulge_tie_lid_gap",
+        lit(r"Eco-Querstege <V> mm unter Deckel"),
+        "eco bar gap below lid",
+    ),
 ]
 
 

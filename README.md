@@ -1,15 +1,15 @@
 # Aktivkohlefilter-Einsatz für Fensterschacht-Lüftung
 
-**Version: 1.1.6**. Die Konstante `VERSION` in [`carbon_filter_build123d.py`](./carbon_filter_build123d.py) dient zugleich als Vorlage für die Flanschgravur und für alle abgeleiteten Analyse- und Dokumentationsscripte. Bei einem Versionssprung werden `VERSION` im CAD-Script, die Angabe hier im README und beim Release das Git-Tag (`vX.Y.Z`) synchron aktualisiert.
+**Version: 1.1.7**. Die Konstante `VERSION` in [`carbon_filter_build123d.py`](./carbon_filter_build123d.py) dient zugleich als Vorlage für die Flanschgravur und für alle abgeleiteten Analyse- und Dokumentationsscripte. Bei einem Versionssprung werden `VERSION` im CAD-Script, die Angabe hier im README und beim Release das Git-Tag (`vX.Y.Z`) synchron aktualisiert.
 
 Parametrische zweiteilige Filterkassette (Grundkörper mit integriertem Bodenflansch und abnehmbarer Deckel) für die Wohnungslüftung mit Aktivkohlegranulat. Ausgelegt für HP Multi Jet Fusion in **PA12** (`HP 3D HR PA 12 enabled by Evonik` oder vergleichbar); **PA11** bleibt als duktilere Alternative ohne Geometrieänderung nutzbar.
 
 - Design- und Entscheidungshistorie: [`LOGBOOK.md`](./LOGBOOK.md)
 - Offene Prüfungen am Druckmuster: [`TODO.md`](./TODO.md)
 
-| MJF-Serienreferenz (`1.1.6`, HP PA12) | FDM-Eco-Heimdruck (`1.1.6-eco`, PLA / PLA+) |
+| MJF-Serienreferenz (`1.1.7`, HP PA12) | FDM-Eco-Heimdruck (`1.1.7-eco`, PLA / PLA+) |
 |---|---|
-| ![Exploded render of the MJF filter cassette](docs/assets/charcoal_filter_v1_1_6_render.png) | ![Exploded render of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_6_eco_render.png) |
+| ![Exploded render of the MJF filter cassette](docs/assets/charcoal_filter_v1_1_7_render.png) | ![Exploded render of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_7_eco_render.png) |
 | Quelle: [`carbon_filter_build123d.py`](./carbon_filter_build123d.py)<br>3D-Vorschau auf GitHub: [`trough.stl`](./output/STL/trough.stl) · [`lid.stl`](./output/STL/lid.stl) | Quelle: [`carbon_filter_fdm_eco.py`](./carbon_filter_fdm_eco.py) (100 % supportfrei, −29.6 % Volumen)<br>3D-Vorschau auf GitHub: [`trough.stl`](./output/eco/STL/trough.stl) · [`lid_print_ready.stl`](./output/eco/STL/lid_print_ready.stl) |
 
 ## Funktionsprinzip und Auslegung
@@ -19,8 +19,10 @@ Parametrische zweiteilige Filterkassette (Grundkörper mit integriertem Bodenfla
 Die Luft durchströmt die Kassette entlang der Skript-Z-Achse vom Deckel durch das Aktivkohlebett zum Boden:
 
 ```
-Deckelgitter → 3 mm Filtervlies → Anti-Bauch-Bars / Aktivkohlebett (~29–31 mm) → 3 mm Filtervlies → Bodengitter
+Deckelgitter → 3 mm Filtervlies → Aktivkohlebett (~20–31 mm variabel, umspült Mittel-Querstege) → 3 mm Filtervlies → Bodengitter
 ```
+
+![3D-Schnittbild des Fünf-Schichten-Aufbaus mit Filtervlies, Aktivkohle-Pellets, Mittel-Querstegen und Luftstrom](docs/assets/charcoal_filter_cutaway_airflow.jpg)
 
 Der Lüftungsschacht am Fensterrahmen besitzt `70 mm` harte Innenbreite (beidseitig ca. `5 mm` Schaumstoff, also ~`80 mm` weich), `100 mm` harte Höhe und `100 mm` Tiefe. Drei aktive Wohnungsabsaugungen ziehen Außenluft von hinten nach vorne durch sechs parallele Pfade (3 Fenster × 2 Schächte).
 
@@ -46,20 +48,22 @@ Mit **29.3 mm** Bettiefe (MJF) bzw. **30.8 mm** (FDM-Eco) fasst jede Kassette ~`
 
 ### Benötigtes Verbrauchsmaterial (pro Kassette)
 
-| Komponente | Empfohlene Spezifikation | Zuschnitt / Menge MJF (`1.1.6`) | Zuschnitt / Menge FDM-Eco (`1.1.6-eco`) |
+| Komponente | Empfohlene Spezifikation | Zuschnitt / Menge MJF (`1.1.7`) | Zuschnitt / Menge FDM-Eco (`1.1.7-eco`) |
 |---|---|---|---|
 | Bodenvlies | Filtervlies G3/G4, `3 mm` unkomprimiert | `1× 60 × 90 mm` | `1× 61 × 91 mm` |
-| Obervlies | Filtervlies G3/G4, `3 mm` (`~2 mm` Randluft zu Haken/Schnappern) | `1× 56 × 90 mm` | `1× 57 × 91 mm` |
-| Aktivkohle | Formkohle-Pellets `Ø 3–4 mm` (z. B. CTC ≥ 60, entstaubt) | `~72 g` (`29.3 mm` Schütthöhe) | `~78 g` (`30.8 mm` Schütthöhe) |
+| Obervlies | Filtervlies G3/G4, `3–6 mm` (`~2 mm` Randluft zu Haken/Schnappern, Dicke je nach gewünschtem Anpressdruck) | `1× 56 × 90 mm` | `1× 57 × 91 mm` |
+| Aktivkohle | Formkohle-Pellets `Ø 3–4 mm` (z. B. CTC ≥ 60, entstaubt) | `~50–72 g` (`20–29.3 mm` Schütthöhe flexibel) | `~55–78 g` (`21–30.8 mm` Schütthöhe flexibel) |
 | Axialdichtung | Selbstklebendes EPDM-/Zellkautschukband (Moosgummi) | `2× 95 × 35 × 3 mm` (auf glatte `Y`-Flächen) | `2× 95 × 35 × 3 mm` (auf glatte `Y`-Flächen) |
 
 ### Schritt 1: Vlies und Aktivkohle einfüllen
 
 Kassette flach mit dem Flansch nach unten auf eine feste Unterlage stellen (Deckel abgenommen):
 
-1. **Bodenvlies einlegen:** Das größere Vliesstück flach auf den Boden legen, sodass sämtliche Gitteröffnungen vollständig abgedeckt sind.
-2. **Aktivkohle einfüllen:** Pellets lose bis knapp an die Unterkante der drei internen Anti-Bauch-Querstege einstreuen (`Z ≈ 32–33 mm`). Den Trog leicht seitlich antippen, damit sich die Schüttung gleichmäßig setzt; nicht gewaltsam gegen die langen Seitenwände stopfen.
-3. **Obervlies auflegen:** Das etwas schmalere Obervlies *oben auf* die drei Anti-Bauch-Querstege in den `4.0-mm`-Spalt zur Deckelunterseite legen. Darauf achten, dass links die `-X`-Hakentasche und rechts die beiden `+X`-Schnapperbahnen frei bleiben und kein Vliesrand in den Rabbet-Sitz ragt.
+1. **Bodenvlies einlegen:** Das größere Vliesstück unter den in der Kavitätsmitte sitzenden Querstegen hindurch flach auf den Boden legen, sodass sämtliche Gitteröffnungen vollständig abgedeckt sind.
+2. **Aktivkohle flexibel einfüllen:** Pellets lose einstreuen; das Granulat rieselt frei um und über die abgesenkten Mittel-Querstege (`Z ≈ 19–21 mm`). Durch `17.0 mm` (MJF) bzw. `17.6 mm` (FDM-Eco) freie Kopffreiheit über den Querstegen lässt sich die Schütthöhe je nach Lüfterdruck flexibel zwischen Teilfüllung (~`20 mm`) und Vollfüllung (`29.3 mm` bzw. `30.8 mm`) wählen. Den Trog leicht seitlich antippen, damit sich das Bett gleichmäßig setzt.
+3. **Obervlies auflegen und Anpressdruck einstellen:** Das schmalere Obervlies liegt **direkt auf der Aktivkohleschüttung** auf und setzt nicht mehr auf den Querstegen auf. Über die gewählte Schütthöhe oder ein dickeres bzw. doppellagiges Obervlies lässt sich der vertikale Anpressdruck gezielt abstimmen, damit sich im stehenden Schachtbetrieb keine Setzungskanäle bilden. Links die `-X`-Hakentasche und rechts die beiden `+X`-Schnapperbahnen freihalten.
+
+![Vergleich von Vollfüllung und Teilfüllung mit variablem Vlies-Anpressdruck über den Mittel-Querstegen](docs/assets/charcoal_filter_fill_compression.jpg)
 
 ### Schritt 2: Deckel werkzeuglos schließen (Hook-first)
 
@@ -69,9 +73,9 @@ Der Deckel ist asymmetrisch verriegelt und wird immer **zuerst auf der Hakenseit
 2. **Herunterklappen:** Deckel um die eingehakte Hakenleiste wie an einem Scharnier flach auf die Rabbet-Schulter schwenken.
 3. **Aktive `+X`-Seite einrasten:** Auf der rechten Deckelkante über den beiden Schnappern (`Y = ±18 mm`) von oben nach unten drücken, bis die Rastnasen elastisch (~`0.8–0.9 mm`) einfedern und mit hörbarem Klick in die beiden Außenschlitze schnappen. Die Deckeloberseite schließt danach bündig mit dem Trogrand ab.
 
-![Montagesequenz im X-Z-Schnitt (MJF PA12)](output/assembly/lid_trough_assembly_sequence_v1_1_6.svg)
+![Montagesequenz im X-Z-Schnitt (MJF PA12)](output/assembly/lid_trough_assembly_sequence_v1_1_7.svg)
 
-![Detail des selbstlösenden +X-Schnappers (MJF PA12)](output/assembly/lid_trough_snap_detail_v1_1_6.svg)
+![Detail des selbstlösenden +X-Schnappers (MJF PA12)](output/assembly/lid_trough_snap_detail_v1_1_7.svg)
 
 ### Schritt 3: Abdichten und in den Fensterschacht einsetzen
 
@@ -94,7 +98,7 @@ Der Deckel ist asymmetrisch verriegelt und wird immer **zuerst auf der Hakenseit
 - Wandstärken und Sitz: Wand 2.2 mm, Boden 2.2 mm, Deckel 2.5 mm (bündig mit der Trogoberkante); umlaufender Rabbet-Sitz am oberen Rand mit 1.0 mm Schulterbreite, 2.5 mm Tiefe und 1.2 mm Restwand; Passungsspiel 0.30 mm pro Seite
 - Hex-Perforation (identisch auf Boden und Deckel): 10 mm flat-to-flat, 1.2 mm Stegbreite, 2.8 mm X-Randabstand und 4.0 mm Y-Randabstand (36 Löcher pro Fläche, ~57 % Offenfläche bzw. ~31 cm² auf ~55 cm² Kavität)
 - Aktivkohlebett-Tiefe: **29.3 mm** (`size_z − Boden − Deckel − 2 × 3 mm` Filtervlies)
-- Interne Anti-Bauch-Bars: drei feste Querstege zwischen den langen X-Wänden bei `Y = -36, 0, +36 mm`, jeweils **2.2 mm** breit in Y und **1.4 mm** hoch in Z (`Z = 32.1 … 33.5 mm`, 4.0 mm Nominalspalt zur Deckelunterseite bei `Z = 37.5 mm`)
+- Interne Anti-Bauch-Bars: drei feste Querstege in der Kavitätsmitte zwischen den langen X-Wänden bei `Y = -36, 0, +36 mm`, jeweils **2.2 mm** breit in Y und **1.4 mm** hoch in Z (`Z = 19.1 … 20.5 mm`, 17.0 mm unter der Deckelunterseite bei `Z = 37.5 mm` für variable Schütthöhe und freien Anpresshub des Obervlieses)
 
 ### Versionsgravur
 
@@ -146,17 +150,18 @@ Das Submodell klemmt den oberen Hakensteg am Deckelanschluss ein, belastet die u
 
 Strukturell hat die Leiste hohe Reserven; maßgeblich für sicheren Halt im Alltag ist die saubere geometrische Überdeckung unter der zweistufigen Taschenlippe.
 
-### 3. Trogwand-Ausbeulung beim Befüllen (`fem/trough_bulge_fem.py`)
+### 3. Trogwand-Ausbeulung beim Befüllen und im Betrieb (`fem/trough_bulge_fem.py`)
 
-Vergleicht ein vereinfachtes lineares PA12-Schalenmodell des offenen Trogs unter `5 kPa` gleichförmigem seitlichem Schüttdruck einmal ohne Querstege (`plain`) und einmal mit den drei internen Anti-Bauch-Bars (`current`):
+Vergleicht ein vereinfachtes lineares PA12-Schalenmodell des Trogs unter `5 kPa` gleichförmigem seitlichem Schüttdruck ohne Querstege (`plain`) und mit den drei in der Kavitätsmitte (`Z = 19.1 … 20.5 mm`) angeordneten Anti-Bauch-Bars (`current`):
 
-- Ohne Querstege (`plain`): **0.083 mm** maximale Ausbuchtung (`60.5 kPa` für 1.0 mm Ausbuchtung)
-- Mit 3 Querbars (`current`): **0.023 mm** maximale Ausbuchtung (`217.8 kPa` für 1.0 mm Ausbuchtung)
+- Offener Trog beim Befüllen ohne Querstege (`plain`): **0.083 mm** maximale Randausbuchtung, `0.032 mm` in Wandmitte (`60.5 kPa` für 1.0 mm Ausbuchtung)
+- Offener Trog mit 3 Mittel-Querbars (`current`): **0.061 mm** maximale Randausbuchtung, **`0.017 mm`** in Wandmitte (**−47 %**, `81.9 kPa` für 1.0 mm Ausbuchtung)
+- Geschlossene Kassette unter Vlies-Vorspannung (`--support lid`): die Mittel-Querbars stützen genau die freie Wandspannweite zwischen Boden und Deckel und senken die Restausbuchtung von `0.007 mm` auf **`0.006 mm`** (`687.2 → 802.4 kPa` für 1.0 mm, **+17 %** steifer)
 - Maximale Hauptdehnung: ~0.06 %, weit unterhalb des PA12-`1/3`-Proxybands
 
 Die zugehörigen Wand-Heatmaps sind unter `output/FEM/plots/` abgelegt:
 
-| Ohne Querstege (`plain`, max. `0.083 mm`) | Mit 3 Querbars (`current`, max. `0.023 mm`) |
+| Ohne Querstege (`plain`, max. `0.083 mm`, Wandmitte `0.032 mm`) | Mit 3 Mittel-Querbars (`current`, max. `0.061 mm`, Wandmitte `0.017 mm`) |
 |---|---|
 | ![MJF trough bulge plain](output/FEM/plots/trough_bulge_plain_open.png) | ![MJF trough bulge current](output/FEM/plots/trough_bulge_current_open.png) |
 
@@ -168,7 +173,7 @@ Prüft die exportierten Voll-STLs (`lid.stl` gegen `trough.stl`) als Starrkörpe
 - Vertikale Einfädelbahn in die Kipplage: kollisionsfrei
 - Schließrotation in die Endlage: **0 Punkte** harter Restpenetration außerhalb der Schnapper; die verbleibende Interferenz (`snap ~0.94 mm`) beschränkt sich auf das beabsichtigte elastische Einfedern der beiden `+X`-Rastnasen
 
-Die zugehörigen X-Z-Schnittblätter (`output/assembly/lid_trough_assembly_sequence_v1_1_6.svg` und `output/assembly/lid_trough_snap_detail_v1_1_6.svg`, erzeugt über `fem/assembly_sequence_svg.py`) sind oben im Abschnitt [Schritt 2: Deckel werkzeuglos schließen](#schritt-2-deckel-werkzeuglos-schließen-hook-first) eingebunden.
+Die zugehörigen X-Z-Schnittblätter (`output/assembly/lid_trough_assembly_sequence_v1_1_7.svg` und `output/assembly/lid_trough_snap_detail_v1_1_7.svg`, erzeugt über `fem/assembly_sequence_svg.py`) sind oben im Abschnitt [Schritt 2: Deckel werkzeuglos schließen](#schritt-2-deckel-werkzeuglos-schließen-hook-first) eingebunden.
 
 ## MJF-Auslegung und Materialwahl
 
@@ -183,7 +188,7 @@ Bei rund 10 Öffnungs- und Schließzyklen in fünf Jahren, Raumluft und trockene
 | Wand- und Bodenstärke | 2.2 mm | Nach 1.0-mm-Rabbet bleiben 1.2 mm Restwand (> 1.0 mm MJF-Minimum); Boden bildet zugleich den Frontflansch |
 | Passungsspiel `fit_clear` | 0.30 mm | Abgestimmt auf typische MJF-Maßtoleranz (±0.3 mm) |
 | Hex-Raster | 10 mm flats, 1.2 mm Web, 2.8 / 4.0 mm X/Y-Margin | Große Maschenweite reduziert Steganzahl, erleichtert Entpulvern und hält alle Stege über MJF-Minimum |
-| Anti-Bauch-Bars | 3 Querbars, 2.2 × 1.4 mm, 4.0 mm unter Deckel | Versteift die langen X-Wände innerhalb der 65-mm-Außenkontur und lässt Platz für 3-mm-Obervlies |
+| Anti-Bauch-Bars | 3 Querbars, 2.2 × 1.4 mm, 17.0 mm unter Deckel (Kavitätsmitte) | Versteift die langen X-Wände beim Befüllen wie im geschlossenen Zustand und hält oben 17.0 mm freien Raum für variable Schütthöhe und Vlies-Vorspannung |
 | Körperecken / Armwurzel | Fillet 2.0 mm / 0.5 mm | Angenehme Außenhaptik (Flansch-Stopperkanten bleiben scharf) bzw. reduzierte Kerbspannung am Biegearm |
 | Verriegelung | 1 Hakenleiste + 2 selbstlösende Schnapper | Formschlüssige Scharnierseite, flache entpulverbare Tasche, werkzeuglos mit einem Finger entriegelbar |
 
@@ -213,36 +218,38 @@ Konvexe Außenkanten erhalten Fasen (0.2–0.8 mm) oder Radien (1.0–2.0 mm) f�
 
 ## FDM-Eco-Variante (PLA / PLA+)
 
-Für den kostengünstigen Heimdruck auf Standard-FDM-Druckern (`0.40 mm` Düse, `0.20 mm` Schichthöhe) steht mit [`carbon_filter_fdm_eco.py`](./carbon_filter_fdm_eco.py) (**Eco-Version: 1.1.6-eco**) eine eigenständige, **100 % supportfreie** Konstruktionsvariante bereit. Die Schacht-Anschlussmaße (`65 × 95 × 40 mm` Körper, `65 × 115 mm` Frontflansch) sind identisch zum MJF-Modell; Wandstärken, Lüftungsgitter, Überhänge und Schnapper-Kinematik sind gezielt auf PLA / PLA+ abgestimmt.
+Für den kostengünstigen Heimdruck auf Standard-FDM-Druckern (`0.40 mm` Düse, `0.20 mm` Schichthöhe) steht mit [`carbon_filter_fdm_eco.py`](./carbon_filter_fdm_eco.py) (**Eco-Version: 1.1.7-eco**) eine eigenständige, **100 % supportfreie** Konstruktionsvariante bereit. Die Schacht-Anschlussmaße (`65 × 95 × 40 mm` Körper, `65 × 115 mm` Frontflansch) sind identisch zum MJF-Modell; Wandstärken, Lüftungsgitter, Überhänge und Schnapper-Kinematik sind gezielt auf PLA / PLA+ abgestimmt.
 
-| Explosionsansicht (`v1.1.6-eco`) | Druckbett-Layout auf `180 × 180 mm` PEI-Platte (komplett supportfrei) |
+| Explosionsansicht (`v1.1.7-eco`) | Druckbett-Layout auf `180 × 180 mm` PEI-Platte (komplett supportfrei) |
 |---|---|
-| ![Exploded render of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_6_eco_render.png) | ![Print-bed layout of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_6_eco_printbed.png) |
+| ![Exploded render of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_7_eco_render.png) | ![Print-bed layout of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_7_eco_printbed.png) |
 | Einbaulage: [`trough.stl`](./output/eco/STL/trough.stl) + [`lid.stl`](./output/eco/STL/lid.stl) (auf GitHub direkt in 3D drehbar) | Druckfertig auf `Z = 0`: [`trough.stl`](./output/eco/STL/trough.stl) + [`lid_print_ready.stl`](./output/eco/STL/lid_print_ready.stl) (passt zusammen auf ein A1-mini-/Prusa-MINI-Bett) |
+
+![Befüllung der FDM-Eco-Kassette mit Aktivkohle-Pellets und zugeschnittenem G4-Filtervlies](docs/assets/charcoal_filter_eco_fleece_pellets.jpg)
 
 ### Vergleich MJF-Referenz vs. FDM-Eco
 
-| Merkmal | MJF-Referenz (`1.1.6`, PA12) | FDM-Eco (`1.1.6-eco`, PLA / PLA+) | Vorteil für FDM |
+| Merkmal | MJF-Referenz (`1.1.7`, PA12) | FDM-Eco (`1.1.7-eco`, PLA / PLA+) | Vorteil für FDM |
 |---|---|---|---|
 | Seitenwand / Boden / Deckel | `2.2 / 2.2 / 2.5 mm` | Eco-Wand 1.68 mm (4 × 0.42 mm), Eco-Boden 1.60 mm, Eco-Deckel 1.60 mm (8 × 0.20 mm) | Exaktes Perimeter-/Layerraster ohne Gap-Fill-Zickzack; Aktivkohlebett wächst auf **30.8 mm** (~78 g) |
 | Passungsspiel | `0.30 mm` pro Seite | Eco-Passungsspiel 0.25 mm pro Seite | Engerer Sitz bei typischer FDM-Maßhaltigkeit |
 | Lüftungsgitter | 36 Hex-Löcher pro Seite (~57 % offen) | 7 × 2 = 14 Langschlitze (`6.86 × 41.16 mm`, **69.7 %** offen) | **61 % weniger Retractions**, durchgehende 3-Perimeter-Stege (`1.26 mm`), schmalere Vlies-Spannweite |
-| Überhänge & Brücken | 90°-Hakenlippe, 60.6-mm-Freiluftstege | Zweistufige **45°-Hakentasche**, 45°-Griffaussparung, `5 × 5 mm` **45°-Knotenbleche** (`51.6 mm` freie PLA-Brücke) | Komplett ohne Stützstruktur druckbar (Trog stehend, Deckel kopfüber) |
+| Überhänge & Brücken | 90°-Hakenlippe, 60.6-mm-Freiluftstege (`17.0 mm` unter Deckel) | Zweistufige **45°-Hakentasche**, 45°-Griffaussparung, Eco-Querstege 17.6 mm unter Deckel (`Z = 19.20 … 20.80 mm`) mit `5 × 5 mm` **45°-Knotenblechen** (`51.6 mm` freie PLA-Brücke) | Komplett ohne Stützstruktur im exakten `0.20-mm`-Layerraster druckbar, `17.6 mm` freie Kopffreiheit für Schütthöhe und Anpressdruck |
 | Aktive Schnapper (`+X`) | `10.2 mm` lang, `1.0 mm` Arm, `1.1 mm` Nase | Eco-Schnapper 15.5 mm lang, 1.26 mm Arm (3 Perimeter), 0.75 mm Nase, `22.6°` Auslöserampe | 3D-FEM-Hauptdehnung sinkt von `3.43 %` auf **`1.13 %`** (schützt gegen Layer-Delamination in Z) |
 | Bauteilvolumen / Masse | `41.65 cm³` (`34.89 + 6.76 cm³`) | **`29.33 cm³`** (`25.87 + 3.46 cm³`, **−29.6 %**) | Nur **~36.4 g PLA** (< 0.80 € Filamentkosten), kurze Druckzeit |
 
 ### FEM- und Montage-Validierung (`./run fem-eco`)
 
 - **PLA-Schnapper-FEM (`E = 3000 MPa`, Band `2600 … 3400 MPa`, `1.00 mm` Auslenkung):** laterale Steifigkeit `~4.37 N/mm`, Gesamt-Hebekraft zum einhändigen Öffnen **`~4.4 N`** (`3.8 … 5.0 N`), maximale Hauptdehnung **`1.13 %`** (von Mises `1.02 %`, innerhalb des PLA-Z-Layer-Zielbands `< 1.0 … 1.4 %`).
-- **Trogwand-Ausbeulung (`5 kPa` Schüttdruck):** durch das höhere PLA-E-Modul und die drei Querbars mit 45°-Knotenblechen sinkt die maximale Wandausbuchtung von `0.147 mm` (ohne Bars) auf **`0.022 mm`** (`222.6 kPa` für `1.0 mm` Ausbuchtung).
+- **Trogwand-Ausbeulung (`5 kPa` Schüttdruck):** mit den in die Kavitätsmitte abgesenkten Querbars samt 45°-Knotenblechen sinkt die maximale Ausbuchtung am offenen Trogrand von `0.147 mm` auf **`0.077 mm`** (**−48 %**, Wandmitte `0.063 → 0.021 mm`, **−67 %**, `65.2 kPa` für `1.0 mm`); bei geschlossener Kassette sinkt die Wandausbuchtung auf **`0.008 mm`** (`590.5 kPa` für `1.0 mm`, **+48 %** steifer als ohne Querbars).
 - **Voll-STL-Kippmontage (`output/eco/STL/{lid,trough}.stl`):** eingehakte `-15°`-Kipplage (`dx = +0.40 mm`, `dz = +1.20 mm`), vertikale Einfädelbahn durch den `0.25-mm`-Einführkanal und Schließrotation sind **frei von harten Kollisionen** (`0` harte Penetrationspunkte; Schnapper-Einfederung `~0.84 mm`).
 - **Mesh-Qualität:** [`trough.stl`](./output/eco/STL/trough.stl), [`lid.stl`](./output/eco/STL/lid.stl) und das druckfertig auf `Z = 0` gedrehte [`lid_print_ready.stl`](./output/eco/STL/lid_print_ready.stl) unter `output/eco/STL/` sind wasserdicht mit `0` Randkanten und `0` Selbstdurchdringungen.
 
-![FDM-Eco Montagefolge mit 45-Grad-Hakentasche](output/eco/assembly/lid_trough_assembly_sequence_v1_1_6_eco.svg)
+![FDM-Eco Montagefolge mit 45-Grad-Hakentasche](output/eco/assembly/lid_trough_assembly_sequence_v1_1_7_eco.svg)
 
-![FDM-Eco PLA-Schnapper-Detail](output/eco/assembly/lid_trough_snap_detail_v1_1_6_eco.svg)
+![FDM-Eco PLA-Schnapper-Detail](output/eco/assembly/lid_trough_snap_detail_v1_1_7_eco.svg)
 
-| FDM-Eco ohne Querbars (`plain`, max. `0.147 mm` bei `5 kPa`) | FDM-Eco mit 3 Querbars + 45°-Knotenblechen (`current`, max. `0.022 mm`) |
+| FDM-Eco ohne Querbars (`plain`, max. `0.147 mm`, Wandmitte `0.063 mm`) | FDM-Eco mit 3 Mittel-Querbars + 45°-Knotenblechen (`current`, max. `0.077 mm`, Wandmitte `0.021 mm`) |
 |---|---|
 | ![Eco trough bulge plain](output/eco/FEM/plots/trough_bulge_plain_open.png) | ![Eco trough bulge current](output/eco/FEM/plots/trough_bulge_current_open.png) |
 
@@ -271,7 +278,7 @@ Für Live-Vorschau in VSCode vorab über die Command Palette `OCP CAD Viewer: Op
 
 Direkte OCCT-STL-Tessellationen lassen an Fillet-Tangentennähten vereinzelt offene Randloops oder Selbstdurchdringungen zurück. `./run cad` exportiert daher zunächst `output/STEP/{trough,lid}.step`, vernetzt diese BReps anschließend mit **Gmsh** neu zu wasserdichten STLs (mit Volumen- und Winding-Wächter) und führt (sofern installiert) **`pymeshfix`** zur Bereinigung letzter Selbstdurchdringungen aus:
 
-- `output/STL/trough.stl`: Gmsh erzeugt ein wasserdichtes Netz; `pymeshfix` bereinigt 13 Selbstdurchdringungen auf 0 (`34.89 cm³`).
+- `output/STL/trough.stl`: Gmsh erzeugt ein wasserdichtes Netz; `pymeshfix` bereinigt 12 Selbstdurchdringungen auf 0 (`34.89 cm³`).
 - `output/STL/lid.stl`: Gmsh-Remesh (`0.4 … 1.0 mm`) ist bereits ohne Nacharbeit frei von Randloops und Selbstdurchdringungen (`6.76 cm³`).
 - `output/STEP/{trough,lid}.step`: exakte BRep-Referenzdaten als Fallback für das Druckbüro.
 
@@ -290,11 +297,11 @@ Direkte OCCT-STL-Tessellationen lassen an Fillet-Tangentennähten vereinzelt off
 ./run fem-eco
 
 # Einzelne FEM-Solver (Zielordner werden bei Bedarf automatisch angelegt)
-./run fem-snap --json output/FEM/snap_fit_v1_1_6.json --vtk output/FEM/snap_fit_v1_1_6.vtu
-./run fem-hook --json output/FEM/hook_hold_v1_1_6.json
-./run fem-bulge --json output/FEM/trough_bulge_v1_1_6.json \
+./run fem-snap --json output/FEM/snap_fit_v1_1_7.json --vtk output/FEM/snap_fit_v1_1_7.vtu
+./run fem-hook --json output/FEM/hook_hold_v1_1_7.json
+./run fem-bulge --json output/FEM/trough_bulge_v1_1_7.json \
   --vtk-dir output/FEM/vtk --plot-dir output/FEM/plots
-./run fem-assembly --json output/FEM/lid_trough_assembly_v1_1_6.json
+./run fem-assembly --json output/FEM/lid_trough_assembly_v1_1_7.json
 
 # SVG-Montagezeichnungen und README-Produktbilder aktualisieren
 ./run drawings                              # MJF-Montageblätter
@@ -329,7 +336,7 @@ Das Repository trennt zwischen Hardware-Design und Software-Tooling (Details in 
 - `scripts/check_readme_sync.py`: automatischer Abgleich der Versions- und Geometriewerte beider CAD-Scripts mit dem README
 - `scripts/fem_baseline_diff.py`: Regressionsvergleich der MJF-FEM-Ergebnisse gegen `output/FEM/baseline/`
 - `scripts/render_readme_image.py`: Blender/Cycles- bzw. VTK-Rendering der Produktbilder (`--profile mjf|eco`)
-- `docs/assets/`: gerenderte Explosions- und Druckbettbilder sowie die 4-stufige Montage- und Einbau-Infografik (`charcoal_filter_assembly_guide.jpg`)
+- `docs/assets/`: gerenderte Explosions- und Druckbettbilder sowie die Schnitt-, Befüllungs- und Montage-Illustrationen (`charcoal_filter_cutaway_airflow.jpg`, `charcoal_filter_assembly_guide.jpg`, `charcoal_filter_fill_compression.jpg`, `charcoal_filter_eco_fleece_pellets.jpg`)
 - `output/STEP/` und `output/STL/`: aktuelle BRep- und geheilte Druckdateien der MJF-Referenz (`trough.*`, `lid.*`)
 - `output/eco/STEP/` und `output/eco/STL/`: BRep- und geheilte Binär-STLs der FDM-Eco-Variante (`trough.stl`, `lid.stl`, `lid_print_ready.stl`)
 - `output/eco/assembly/` und `output/eco/FEM/plots/`: SVG-Montageblätter und Ausbeulungs-Heatmaps der FDM-Eco-Variante

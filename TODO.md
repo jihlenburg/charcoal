@@ -2,9 +2,9 @@
 
 ## Offen
 
-### Druckmuster- und Maßprüfung (`v1.1.6`)
+### Druckmuster- und Maßprüfung (`v1.1.7`)
 
-- [ ] Viewer- und Druckmuster-Recheck `v1.1.6`: Fluchten die zwei `+X`-Slots mit den Schnappern, sitzt die `-X`-Hakenleiste sauber unter der Retentionslippe und stören die drei Anti-Bauch-Bars beim Befüllen nicht?
+- [ ] Viewer- und Druckmuster-Recheck `v1.1.7`: Fluchten die zwei `+X`-Slots mit den Schnappern, sitzt die `-X`-Hakenleiste sauber unter der Retentionslippe und lassen sich Bodenvlies und Granulat ungehindert um die abgesenkten Mittel-Querbars (`Z = 19.1 … 20.5 mm`) einbringen?
 - [ ] Maßkontrolle nach dem MJF-Druck: Passt das Deckelspiel (`0.30 mm` pro Seite) und liegt die Hex-Schlüsselweite (`10 mm`) ohne störenden Verzug im Soll?
 - [ ] Trog-DFM am Druckmuster prüfen: Wirken die Radien und Fasen (Flansch-Step `1.0 mm`, Kavitätsboden `1.0 mm`, Rabbet `0.3 mm`, Flansch-Unterkante `0.8 mm`) haptisch und optisch sauber, und bleiben die vier offenen Flansch-Eckenschelfs (OCCT-Grenze) rein kosmetisch?
 - [ ] Optional bei Bedarf: Flansch-Eckenschelfs durch eigene Flansch-Eckradien konstruktiv auflösen (nur falls die Kante am Druckteil tatsächlich stört).
@@ -17,7 +17,7 @@
 - [ ] Ein-Finger-Öffnung testen: Reicht der Hub an der mittigen `+X`-Zuglippe, lösen beide Schnapper sauber über die Auslöserampe und sind die `1.1-mm`-Rastlippen sowie die `1.2-mm`-Zuglippe konturscharf gedruckt?
 - [ ] Passive Scharnierseite prüfen: Hält die `-X`-Hakenleiste beim Aufklappen zuverlässig in der Tasche und genügt der kurze `+X`-Versatz (~`1.05 mm`) zum gezielten Aushängen?
 - [ ] Öffnungskraft und Dauerhaltbarkeit plausibilisieren: Liegt die gefühlte Hebekraft im FEM-Bereich (~`8–11 N`) und überstehen die Arme wiederholtes Öffnen ohne Weißbruch oder Risse?
-- [ ] Befülltest mit Granulat und Obervlies: Halten die drei Querbars die langen X-Wände sichtbar gerader, verhaken sich Pellets nicht an den Bars und passt das `3-mm`-Obervlies frei in den `4.0-mm`-Spalt unter dem Deckel?
+- [ ] Befülltest mit variabler Schütthöhe und Anpressdruck: Rieseln die `3-mm`-Pellets beim Einfüllen hohlraumfrei unter und über die in der Kavitätsmitte sitzenden Querstege, halten die langen X-Wände sichtbar gerade und lässt sich das Obervlies (`3–6 mm`) direkt auf dem Kohlebett ohne Setzungskanäle vorspannen?
 
 ### Schacht-Einbau und Abstimmung
 
@@ -27,9 +27,9 @@
 - [ ] Druckorientierung mit dem Dienstleister festlegen (Snap-Arm-Biegerichtung parallel zur Schichtebene, Flansch möglichst plan).
 - [ ] Lüfterdaten der Wohnungsabsaugungen (Modell, Volumenstrom, Statikdruck) erfassen, um `size_z` bei Bedarf feinzujustieren.
 
-### FDM-Eco-Probedruck (`v1.1.6-eco`, PLA / PLA+)
+### FDM-Eco-Probedruck (`v1.1.7-eco`, PLA / PLA+)
 
-- [ ] Ersten PLA/PLA+-Probedruck (`output/eco/STL/trough.stl` + `lid_print_ready.stl`, `0.40-mm`-Düse, `0.20-mm`-Layer, 4 Wandlinien, keine Supports) slicen und drucken: Ziehen die `51.6-mm`-Querbrücken über den 45°-Knotenblechen sauber durch und ist die 45°-Hakentasche gratfrei?
+- [ ] Ersten PLA/PLA+-Probedruck (`output/eco/STL/trough.stl` + `lid_print_ready.stl`, `0.40-mm`-Düse, `0.20-mm`-Layer, 4 Wandlinien, keine Supports) slicen und drucken: Ziehen die in die Kavitätsmitte verlegten `51.6-mm`-Querbrücken (`Z = 19.20 … 20.80 mm`) über den 45°-Knotenblechen sauber durch und ist die 45°-Hakentasche gratfrei?
 - [ ] Passung und Verriegelung am PLA-Druckteil testen: Sitzt der Deckel mit `0.25 mm` Spiel spielfrei-leichtgängig, rasten die `15.5-mm`-Schnapper hörbar ein und lassen sie sich einhändig (~`4–5 N`) ohne Layer-Risse an der Wurzel wiederholt öffnen?
 
 ## In Arbeit
@@ -37,6 +37,16 @@
 _(leer)_
 
 ## Erledigt
+
+- [x] Realistische Nano-Banana-Illustrationen mit Filtervlies und Aktivkohle-Pellets erzeugt und in `README.md` eingebunden (2026-12-11):
+      - `docs/assets/charcoal_filter_cutaway_airflow.jpg`: 3D-Schnittbild des Fünf-Schichten-Aufbaus (`Deckel`, `Obervlies`, `Aktivkohle-Pellets` um `Querstege (Mitte)`, `Bodenvlies`, `Luftstrom`) im Abschnitt Funktionsprinzip
+      - `docs/assets/charcoal_filter_fill_compression.jpg`: Gegenüberstellung `A. Vollfüllung (maximale Kapazität)` vs. `B. Teilfüllung & variabler Anpressdruck` im Befüll-Abschnitt
+      - `docs/assets/charcoal_filter_eco_fleece_pellets.jpg`: fotorealistische Studio-Illustration der PLA-Eco-Kassette mit `7 × 2`-Langschlitzdeckel, zugeschnittenem G4-Filtervlies und Aktivkohle-Pellets im FDM-Eco-Abschnitt
+
+- [x] Interne Anti-Bauch-Querstege für variable Schütthöhe und flexiblen Vlies-Anpressdruck in die Kavitätsmitte verlegt, `v1.1.7` / `v1.1.7-eco` (2026-12-11):
+      - MJF-Referenz (`carbon_filter_build123d.py`, `v1.1.7`): `anti_bulge_tie_lid_gap` `4.0 → 17.0 mm` (`Z = 19.1 … 20.5 mm`, `17.0 mm` freie Kopffreiheit bis zur Deckelunterseite); Bulge-FEM bei `5 kPa` offen `0.061 mm` am Rand / `0.017 mm` in Wandmitte (`−47 %`), geschlossen `0.006 mm` (`802.4 kPa` für `1.0 mm`, `+17 %` steifer); FEM-Baselines unter `output/FEM/baseline/` aktualisiert
+      - FDM-Eco (`carbon_filter_fdm_eco.py`, `v1.1.7-eco`): `anti_bulge_tie_lid_gap` `4.0 → 17.6 mm` (exaktes `0.20-mm`-Layerraster, `Z = 19.20 … 20.80 mm`, 45°-Knotenbleche bei `Z = 14.20 … 19.20 mm`); Bulge-FEM bei `5 kPa` offen `0.077 mm` (`−48 %`, Wandmitte `0.021 mm` `−67 %`), geschlossen `0.008 mm` (`590.5 kPa` für `1.0 mm`, `+48 %` steifer)
+      - STEP/STL-Exporte, FEM-Heatmaps, Blender/Cycles-Renders (`v1_1_7*`), SVG-Montageschnitte (`fem/assembly_sequence_svg.py`), Handhabungs-Infografik (`docs/assets/charcoal_filter_assembly_guide.jpg`) und `scripts/check_readme_sync.py` (50 Checks inkl. `anti_bulge_tie_lid_gap`) synchronisiert
 
 - [x] Zusammenbau-, Befüll- und Wartungs-Dokumentation samt Grafiken überarbeitet (2026-12-11):
       - neuer Praxisleitfaden in `README.md` mit Zuschnitttabelle (Bodenvlies, Obervlies, Aktivkohle, Moosgummi) und 4-Stufen-Anleitung (Befüllen, Hook-first-Schließen, Abdichten & Schacht-Einbau mit Deckel voraus, einhändiges Öffnen)

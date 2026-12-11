@@ -14,7 +14,7 @@ Kein Schritt dieser Trias wird übersprungen.
 
 Wird bei jeder inhaltlichen Änderung am Design oder Workflow synchron gehalten:
 
-- Geometrische Konstanten und `VERSION` aus `carbon_filter_build123d.py` müssen mit den Angaben in `README.md` übereinstimmen (`./run check` prüft 35 Werte).
+- Geometrische Konstanten und `VERSION` aus `carbon_filter_build123d.py` und `carbon_filter_fdm_eco.py` müssen mit den Angaben in `README.md` übereinstimmen (`./run check` prüft 50 Werte).
 - Neue oder verschobene Dateien und Ordner werden im Abschnitt `Projektstruktur` nachgeführt; gelöschte Pfade oder verworfene Features hinterlassen keine verwaisten Verweise.
 - Materialwahl und Fertigungsziel werden bei Änderungen überall konsistent aktualisiert (Script-Header, `README.md`, `CLAUDE.md`).
 - Das README beschreibt den aktuellen Konstruktionsstand ohne alten Changelog-Ballast; Versionsvergleiche und verworfene Zwischenstände gehören in `LOGBOOK.md`.

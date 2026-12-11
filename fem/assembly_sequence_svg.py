@@ -214,11 +214,12 @@ def draw_bed_interior(
         (cav_half - pad_margin, geom.floor + fleece_thk),
         (-cav_half + pad_margin, geom.floor + fleece_thk),
     ]
+    fill_top_z = max(tie_top_z + 1.0, geom.arm_top_z - fleece_thk - 0.55)
     carbon_bed = [
         (-cav_half + pad_margin, geom.floor + fleece_thk + 0.2),
         (cav_half - pad_margin, geom.floor + fleece_thk + 0.2),
-        (cav_half - pad_margin, tie_z0 - 0.3),
-        (-cav_half + pad_margin, tie_z0 - 0.3),
+        (cav_half - pad_margin, fill_top_z),
+        (-cav_half + pad_margin, fill_top_z),
     ]
     tie_bar = [
         (-cav_half, tie_z0),
@@ -227,10 +228,10 @@ def draw_bed_interior(
         (-cav_half, tie_top_z),
     ]
     top_fleece = [
-        (top_pad_left, tie_top_z + 0.25),
-        (top_pad_right, tie_top_z + 0.25),
-        (top_pad_right, tie_top_z + 0.25 + fleece_thk),
-        (top_pad_left, tie_top_z + 0.25 + fleece_thk),
+        (top_pad_left, fill_top_z + 0.20),
+        (top_pad_right, fill_top_z + 0.20),
+        (top_pad_right, fill_top_z + 0.20 + fleece_thk),
+        (top_pad_left, fill_top_z + 0.20 + fleece_thk),
     ]
 
     items: list[str] = []
@@ -250,30 +251,42 @@ def draw_bed_interior(
             tri = [(wx, tie_z0 - gusset), (wx, tie_z0), (tx, tie_z0)]
             items.append(
                 f'  <polygon points="{mm_to_svg(tri, panel_x, panel_y, scale)}" '
-                'fill="#cbd5e1" fill-opacity="0.7" stroke="#94a3b8" stroke-width="1"/>\n'
+                'fill="#cbd5e1" fill-opacity="0.78" stroke="#64748b" stroke-width="1"/>\n'
             )
     items.append(
         f'  <polygon points="{mm_to_svg(tie_bar, panel_x, panel_y, scale)}" '
-        'fill="#cbd5e1" fill-opacity="0.85" stroke="#64748b" stroke-width="1.1"/>\n'
+        'fill="#cbd5e1" fill-opacity="0.90" stroke="#475569" stroke-width="1.2"/>\n'
     )
 
     if annotate_layers:
-        _, y_bed = pt_to_svg(0.0, (geom.floor + fleece_thk + tie_z0) / 2.0, panel_x, panel_y, scale)
-        _, y_top_fleece = pt_to_svg(0.0, tie_top_z + 0.25 + fleece_thk / 2.0, panel_x, panel_y, scale)
+        upper_bed_mid_z = (tie_top_z + fill_top_z) / 2.0
+        lower_bed_mid_z = (geom.floor + fleece_thk + tie_z0) / 2.0
+        _, y_bed = pt_to_svg(0.0, upper_bed_mid_z, panel_x, panel_y, scale)
+        _, y_tie_note = pt_to_svg(0.0, lower_bed_mid_z, panel_x, panel_y, scale)
+        _, y_top_fleece = pt_to_svg(0.0, fill_top_z + 0.20 + fleece_thk / 2.0, panel_x, panel_y, scale)
         _, y_bot_fleece = pt_to_svg(0.0, geom.floor + fleece_thk / 2.0, panel_x, panel_y, scale)
         items.append(
-            f'  <rect x="{panel_x - 74:.1f}" y="{y_bed - 11:.1f}" width="148" height="20" rx="4" '
-            'fill="#ffffff" fill-opacity="0.88" stroke="#cbd5e1" stroke-width="0.8"/>\n'
+            f'  <rect x="{panel_x - 76:.1f}" y="{y_bed - 10.5:.1f}" width="152" height="19" rx="4" '
+            'fill="#ffffff" fill-opacity="0.90" stroke="#cbd5e1" stroke-width="0.8"/>\n'
         )
         items.append(
             f'  <text x="{panel_x:.1f}" y="{y_bed + 3:.1f}" text-anchor="middle" '
-            'font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#1e293b">'
+            'font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#1e293b">'
             "Aktivkohle-Schüttung</text>\n"
+        )
+        items.append(
+            f'  <rect x="{panel_x - 80:.1f}" y="{y_tie_note - 9.5:.1f}" width="160" height="17" rx="4" '
+            'fill="#ffffff" fill-opacity="0.86" stroke="#cbd5e1" stroke-width="0.8"/>\n'
+        )
+        items.append(
+            f'  <text x="{panel_x:.1f}" y="{y_tie_note + 2.5:.1f}" text-anchor="middle" '
+            'font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#475569">'
+            "Querstege (Kavitätsmitte)</text>\n"
         )
         items.append(
             f'  <text x="{panel_x:.1f}" y="{y_top_fleece + 3.5:.1f}" text-anchor="middle" '
             'font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#334155">'
-            "3 mm Obervlies (über Querbars)</text>\n"
+            "3 mm Obervlies (direkt auf Kohle)</text>\n"
         )
         items.append(
             f'  <text x="{panel_x:.1f}" y="{y_bot_fleece + 3.5:.1f}" text-anchor="middle" '
@@ -365,7 +378,7 @@ def generate_sequence_svg(
     )
     svg.append(
         '  <text x="24" y="60" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#475569">'
-        "Kassette stehend befüllt (Bodenvlies → Aktivkohle → Obervlies über Querbars), danach Deckel werkzeuglos schließen."
+        "Kassette stehend befüllt (Bodenvlies → Aktivkohle über Mittel-Querstege → Obervlies), danach Deckel werkzeuglos schließen."
         "</text>\n"
     )
 

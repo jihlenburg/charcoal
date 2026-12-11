@@ -24,7 +24,7 @@
   "penetration_tol_mm": 0.15,
   "summary": "A plausible hook-first assembly path was found: passive side hook engaged at a negative Y-rotation, then rotate down without unexpected hard interference.",
   "tilt_insert_possible": true,
-  "version": "1.1.6",
+  "version": "1.1.7",
   "vertical_entry_path": {
     "end_dz_mm": 1.2,
     "feasible": true,

@@ -74,12 +74,12 @@ from build123d import (
 # ---------------------------------------------------------------------------
 # Version & FDM process target
 # ---------------------------------------------------------------------------
-VERSION = "1.1.6-eco"
+VERSION = "1.1.7-eco"
 nozzle_d = 0.40          # mm — standard brass/hardened 0.4 mm nozzle
 line_w = 0.42            # mm — standard perimeter extrusion width (Arachne/Classic)
 layer_h = 0.20           # mm — standard quality/speed layer height
 
-version_font = 4.6       # mm — fits "v1.1.6-eco" cleanly on the 10 mm +Y flange
+version_font = 4.6       # mm — fits "v1.1.7-eco" cleanly on the 10 mm +Y flange
 version_depth = 0.40     # mm — exact 2 layers debossed into Z=0 bed face
                          # (leaves 1.20 mm = 6 solid layers of flange backing)
 
@@ -158,11 +158,12 @@ grip_notch_width = 18.0
 grip_notch_height = 4.40         # 2.80 mm flat fingertip clearance below lid + 45° lower bevel
 grip_notch_min_wall = 0.84       # 2 perimeters remaining inner wall
 
-# Internal anti-bulge crossbars with 45° wall gussets (support-free PLA bridges)
+# Internal anti-bulge crossbars at mid-cavity height with 45° wall gussets
+# (support-free PLA bridges, 0.20 mm layer-quantized, 17.6 mm headroom above)
 anti_bulge_tie_width_y = 1.68    # 4 × 0.42 mm continuous bridge lines
 anti_bulge_tie_height_z = 1.60   # 8 × 0.20 mm layers
-anti_bulge_tie_lid_gap = 4.0     # 4.0 mm clearance for 3 mm top fleece
-anti_bulge_tie_gusset = 5.0      # 5 × 5 mm 45° wall haunches shorten bridge span by 10 mm
+anti_bulge_tie_lid_gap = 17.6    # 88 × 0.20 mm layers -> Z = 19.20..20.80 mm (exact mid-cavity)
+anti_bulge_tie_gusset = 5.0      # 5 × 5 mm 45° wall haunches (Z = 14.20..19.20 mm)
 anti_bulge_tie_y_offsets = (-36.0, 0.0, 36.0)
 
 # FDM-specific DFM chamfers/fillets (chamfers preferred on Z-bed/overhang edges)
@@ -648,7 +649,8 @@ print(f"Carbon bed depth:         {carbon_bed_depth:.1f} mm "
       f"(~{carbon_bed_depth * cavity_area_cm2 * 0.1 * 0.45:.0f} g carbon at 450 kg/m³)")
 print(f"Fast slot perforation:    {len(slot_pattern)} slots ({grid_slot_w:.2f}×{grid_slot_h:.2f} mm), "
       f"open area {open_area_cm2:.1f}/{cavity_area_cm2:.1f} cm² ({100*open_area_cm2/cavity_area_cm2:.1f} %)")
-print(f"Anti-bulge ties:          {len(anti_bulge_tie_y_offsets)} bars ({anti_bulge_tie_width_y:.2f}×{anti_bulge_tie_height_z:.2f} mm) "
+print(f"Anti-bulge ties:          {len(anti_bulge_tie_y_offsets)} bars ({anti_bulge_tie_width_y:.2f}×{anti_bulge_tie_height_z:.2f} mm "
+      f"at Z={anti_bulge_tie_z0:.2f}…{anti_bulge_tie_top_z:.2f} mm, {anti_bulge_tie_lid_gap:.1f} mm headroom) "
       f"+ {anti_bulge_tie_gusset:.0f} mm 45° gussets (free bridge {free_bridge_span:.1f} mm)")
 print(f"Max print overhangs:      hook={hook_overhang_deg:.1f}°, snap release={snap_release_overhang_deg:.1f}° "
       f"(<=45° support-free)")

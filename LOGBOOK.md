@@ -4,6 +4,81 @@ Absteigend chronologisches Protokoll der Design-, Material- und Toolchain-Entsch
 
 ## 2026-12-11
 
+### Schnitt- und Befüllungs-Illustrationen mit Filtervlies und Aktivkohle-Pellets ergänzt
+
+Ergänzend zu den reinen CAD-Renders und 2D-Schnittzeichnungen wurden drei auf
+den `v1.1.7`-/`v1.1.7-eco`-Modellen basierende Illustrationen mit realistischer
+Darstellung der Vlieslagen und Aktivkohle-Pellets erstellt und direkt in
+`README.md` eingebunden:
+
+- `docs/assets/charcoal_filter_cutaway_airflow.jpg` (Abschnitt
+  *Luftweg und Einbaukontext*): isometrischer 90°-Eckschnitt der geschlossenen
+  Kassette mit Fünf-Schichten-Aufbau (`Deckel`, `Obervlies`,
+  `Aktivkohle-Pellets` rund um die abgesenkten `Querstege (Mitte)`,
+  `Bodenvlies`, Bodengitter) und vertikalem `Luftstrom`.
+- `docs/assets/charcoal_filter_fill_compression.jpg` (Abschnitt
+  *Schritt 1: Vlies und Aktivkohle einfüllen*): direkter Schnittvergleich
+  zwischen `A. Vollfüllung (maximale Kapazität)` und `B. Teilfüllung &
+  variabler Anpressdruck` durch stärkeres bzw. doppellagiges Obervlies direkt
+  auf dem Kohlebett oberhalb der Mittel-Querstege.
+- `docs/assets/charcoal_filter_eco_fleece_pellets.jpg` (Abschnitt
+  *FDM-Eco-Variante*): Studioaufnahme der gedruckten PLA-Eco-Kassette
+  (grauer Trog mit oberer Kopffreiheit, smaragdgrüner 14-Langschlitz-Deckel,
+  zugeschnittene G4-Vliesmatten und zylindrische Aktivkohle-Pellets).
+
+### Querstege in die Kavitätsmitte verlegt für variable Schütthöhe und Anpressdruck (`v1.1.7` / `v1.1.7-eco`)
+
+In `v1.1.6` und `v1.1.6-eco` lagen die drei internen Anti-Bauch-Querstege nur
+`4.0 mm` unter der Deckelunterseite (`Z ≈ 32–34 mm`), sodass die
+Aktivkohleschüttung unterhalb der Stege enden musste und das `3-mm`-Obervlies
+auf den Stegen auflag. Das begrenzte sowohl Teilfüllungen (für schwächere
+Lüfter) als auch ein gezieltes Vorspannen des Kohlebetts über das Obervlies
+gegen Setzungskanäle im stehenden Schachtbetrieb.
+
+Entscheidung nach 3D-FEM-Höhensweep (`anti_bulge_tie_lid_gap = 4 … 22 mm`,
+offen vs. geschlossener Deckel):
+
+- **MJF-Referenz (`carbon_filter_build123d.py`, `VERSION = "1.1.7"`):**
+  `anti_bulge_tie_lid_gap` von `4.0 mm` auf **`17.0 mm`** erhöht. Die drei
+  Querstege (`2.2 × 1.4 mm` bei `Y = -36, 0, +36 mm`) sitzen damit bei
+  **`Z = 19.1 … 20.5 mm`** exakt in der Kavitätsmitte (`16.9 mm` über Boden,
+  `17.0 mm` freie Kopffreiheit zur Deckelunterseite, `6.8 mm` unterhalb der
+  `+X`-Schnapperspitzen).
+- **FDM-Eco (`carbon_filter_fdm_eco.py`, `VERSION = "1.1.7-eco"`):**
+  `anti_bulge_tie_lid_gap` von `4.0 mm` auf **`17.6 mm`** (`88 × 0.20 mm`
+  Layer) erhöht. Die Querstege (`1.68 × 1.60 mm`) liegen exakt layerbündig bei
+  **`Z = 19.20 … 20.80 mm`** (geometrische Kavitätsmitte `Z = 20.00 mm`), die
+  `5 × 5 mm` großen 45°-Knotenbleche bei `Z = 14.20 … 19.20 mm` (`9.60 mm`
+  lichte Durchrieselhöhe über einem `3-mm`-Bodenvlies).
+- **Verworfene Alternativen:**
+  - *Sehr tiefe Lage nahe Boden (`gap ≥ 22 mm`, `Z < 15 mm`):* lässt den oberen
+    Trogrand beim offenen Befüllen fast unversteift und verengt bei FDM-Eco den
+    Spalt zwischen 45°-Knotenblechen und Bodenvlies unnötig.
+  - *Hohe Lage knapp unter Deckel (`gap = 4–10 mm`):* blockiert weiterhin das
+    Obervlies bei Teilfüllung oder höherem Kompressionshub und doppelt im
+    geschlossenen Zustand lediglich die ohnehin steife Deckel-Rabbet-Stützung.
+
+FEM- und Montage-Ergebnisse (`5 kPa` seitlicher Schüttdruck):
+
+- **MJF `v1.1.7`:** Am offenen Trog sinkt die Ausbuchtung in Wandmitte von
+  `0.032 mm` auf **`0.017 mm`** (`−47 %`; oberer Rand `0.083 → 0.061 mm`,
+  `81.9 kPa` für `1.0 mm`). Bei geschlossenem Deckel (`--support lid`) steigt
+  die Wandsteifigkeit gegenüber dem ungestützten Trog um **+17 %** (`0.007 →
+  0.006 mm`, `687.2 → 802.4 kPa` für `1.0 mm`), weil Deckel oben und Querstege
+  in Wandmitte zusammenwirken.
+- **FDM-Eco `v1.1.7-eco`:** Am offenen Trog sinkt die Randausbuchtung um
+  **−48 %** (`0.147 → 0.077 mm`, `65.2 kPa` für `1.0 mm`) und in Wandmitte um
+  **−67 %** (`0.063 → 0.021 mm`). Bei geschlossenem Deckel steigt die
+  Steifigkeit um **+48 %** (`0.013 → 0.008 mm`, `399.3 → 590.5 kPa` für
+  `1.0 mm`). Voll-STL-Kippmontage bleibt in beiden Varianten komplett
+  kollisionsfrei (`0` harte Penetrationspunkte).
+- Alle STEP/STL-Exporte, FEM-Baselines und Heatmaps, Blender/Cycles-Renders,
+  SVG-Montageschnitte (mit im Kohlebett eingebetteten Querstegen und direkt auf
+  dem Granulat aufliegendem Obervlies), die 4-Panel-Infografik
+  `docs/assets/charcoal_filter_assembly_guide.jpg` sowie
+  `scripts/check_readme_sync.py` (erweitert auf 50 Checks inkl.
+  `anti_bulge_tie_lid_gap`) wurden synchron aktualisiert.
+
 ### Zusammenbau-, Befüll- und Wartungs-Dokumentation samt Grafiken überarbeitet
 
 Die bisherige Kurzanleitung zur Befüllung im README wurde zu einem vollständigen

@@ -20,6 +20,6 @@
   "tetrahedra": 25713,
   "top_stem_area_mm2": 34.0,
   "top_stem_throat_mm": 1.0,
-  "version": "1.1.6",
+  "version": "1.1.7",
   "vertical_stiffness_n_per_mm": 1027.2631598467945
 }

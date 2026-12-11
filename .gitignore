@@ -49,3 +49,8 @@ ENV/
 *.blend1
 *.blend2
 *.blend@
+
+# Local FEM scratch outputs (committed references live in output/FEM/baseline/ and plots/)
+output/FEM/vtk/
+output/FEM/*.vtu
+output/FEM/*_v*.json

@@ -17,10 +17,11 @@ Commands:
   fem-hook           Run fem/hook_hold_fem.py
   fem-bulge          Run fem/trough_bulge_fem.py
   fem-assembly       Run fem/lid_trough_assembly.py
+  fem-all            Run all FEM checks, write current JSONs, and diff baselines
   fem-diff           Compare current FEM JSONs against baselines
                      (--update-baseline accepts current as new reference)
   drawings           Run fem/assembly_sequence_svg.py
-  render-readme      Render docs/assets/charcoal_filter_v1_1_6_render.png
+  render-readme      Render docs/assets/charcoal_filter_v<VERSION>_render.png
   check              Verify README ↔ script geometry/version sync
   python             Run venv Python with the given args
   pip                Run venv pip with the given args
@@ -172,6 +173,14 @@ case "$cmd" in
         ;;
     fem-assembly)
         exec "$VENV_PY" "$ROOT/fem/lid_trough_assembly.py" "$@"
+        ;;
+    fem-all)
+        ver_slug="$("$VENV_PY" -c 'from scripts.cad_params import VERSION_SLUG; print(VERSION_SLUG)')"
+        "$VENV_PY" "$ROOT/fem/snap_fit_fem.py" --json "$ROOT/output/FEM/snap_fit_v${ver_slug}.json"
+        "$VENV_PY" "$ROOT/fem/hook_hold_fem.py" --json "$ROOT/output/FEM/hook_hold_v${ver_slug}.json"
+        "$VENV_PY" "$ROOT/fem/trough_bulge_fem.py" --json "$ROOT/output/FEM/trough_bulge_v${ver_slug}.json"
+        "$VENV_PY" "$ROOT/fem/lid_trough_assembly.py" --json "$ROOT/output/FEM/lid_trough_assembly_v${ver_slug}.json"
+        exec "$VENV_PY" "$ROOT/scripts/fem_baseline_diff.py" "$@"
         ;;
     fem-diff)
         exec "$VENV_PY" "$ROOT/scripts/fem_baseline_diff.py" "$@"

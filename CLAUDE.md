@@ -1,69 +1,49 @@
-# Claude-Arbeitsanweisungen für dieses Repository
+# Arbeitsanweisungen für dieses Repository
 
 ## Workflow
 
-1. **Planen**: Vor jeder Änderung einen kurzen Plan formulieren (welche
-   Dateien, welche Schritte, in welcher Reihenfolge).
-2. **Ausführen**: Plan umsetzen, dabei Tool-Aufrufe möglichst parallelisieren,
-   wenn sie unabhängig sind.
-3. **Validieren**: Nach der Umsetzung prüfen — Syntax-Check für Scripts,
-   Konsistenz der Masse zwischen Script und README, sichtbare Diffs durchgehen.
+1. **Planen**: Vor jeder Änderung einen kurzen Plan formulieren (betroffene Dateien, Schritte, Reihenfolge).
+2. **Ausführen**: Plan umsetzen und unabhängige Tool-Aufrufe parallelisieren.
+3. **Validieren**: Syntax-Check für geänderte Scripts, `./run check` für die Maß- und Versionskonsistenz zwischen CAD-Script und `README.md`, bei Geometrie- oder Solver-Änderungen `./run fem-all` gegen die Baselines sowie Sichtprüfung von `git diff`.
 
-Kein Schritt dieser Trias darf übersprungen werden.
+Kein Schritt dieser Trias wird übersprungen.
 
 ## Dokumentationspflichten
 
 ### `README.md`
 
-Muss bei jeder inhaltlichen Änderung des Designs oder Workflows synchron
-gehalten werden. Insbesondere:
+Wird bei jeder inhaltlichen Änderung am Design oder Workflow synchron gehalten:
 
-- Geometrische Parameter, die im Script geändert werden, müssen in den
-  entsprechenden Tabellen/Abschnitten des README aktualisiert werden.
-- Neue Dateien im Repo werden im Abschnitt „Dateien" gelistet.
-- Gelöschte Features/Dateien dürfen keine verwaisten Verweise hinterlassen.
-- Materialwahl und Drucker-Targets werden bei Änderung überall (Script-Header,
-  README, ggf. Kommentare) konsistent nachgezogen.
+- Geometrische Konstanten und `VERSION` aus `carbon_filter_build123d.py` müssen mit den Angaben in `README.md` übereinstimmen (`./run check` prüft 35 Werte).
+- Neue oder verschobene Dateien und Ordner werden im Abschnitt `Projektstruktur` nachgeführt; gelöschte Pfade oder verworfene Features hinterlassen keine verwaisten Verweise.
+- Materialwahl und Fertigungsziel werden bei Änderungen überall konsistent aktualisiert (Script-Header, `README.md`, `CLAUDE.md`).
+- Das README beschreibt den aktuellen Konstruktionsstand ohne alten Changelog-Ballast; Versionsvergleiche und verworfene Zwischenstände gehören in `LOGBOOK.md`.
 
 ### `TODO.md`
 
-Offene Aufgaben werden als Checkliste gepflegt. Struktur:
+Offene Aufgaben werden als Checkliste in drei Abschnitten gepflegt:
 
-- `## Offen` — noch nicht begonnene Aufgaben
-- `## In Arbeit` — aktuell laufende Aufgaben
-- `## Erledigt` — abgeschlossene Aufgaben (mit Datum)
+- `## Offen`: anstehende Prüf- und Entwicklungsaufgaben
+- `## In Arbeit`: aktuell bearbeitete Punkte
+- `## Erledigt`: abgeschlossene Aufgaben mit ISO-Datum (`YYYY-MM-DD`), absteigend chronologisch sortiert
 
-Aufgaben werden hinzugefügt, sobald sie identifiziert sind, und von
-`Offen` → `In Arbeit` → `Erledigt` verschoben, während sie durchlaufen werden.
-Erledigte Einträge bleiben als Referenz erhalten, nicht löschen.
+Erledigte Einträge bleiben als Referenz erhalten und werden nicht gelöscht.
 
 ### `LOGBOOK.md`
 
-Chronologisches Protokoll der inhaltlichen Entscheidungen und Änderungen.
-Für jede substanzielle Änderung ein Eintrag mit:
+Absteigend chronologisches Protokoll (`neueste Einträge oben`) für substanzielle Design-, Material-, Workflow- und Toolchain-Entscheidungen:
 
-- Datum (ISO, `YYYY-MM-DD`)
+- Datum (`YYYY-MM-DD`)
 - Kurze Beschreibung der Änderung
-- Begründung (warum diese Entscheidung getroffen wurde)
-- Falls relevant: verworfene Alternativen
+- Technische Begründung
+- Verworfene Alternativen (sofern relevant)
 
-Keine reinen Formatierungs-/Tippfehlerkorrekturen ins Logbook — nur Designs-,
-Material-, Workflow- oder Toolchain-Entscheidungen.
+Reine Tippfehler- oder Formatierungskorrekturen erhalten keinen eigenen Logbucheintrag.
 
 ## Repo-Konventionen
 
-- **CAD-Toolchain**: build123d + ocp-vscode. FreeCAD wird hier nicht genutzt;
-  keine FreeCAD-Scripts oder -Referenzen hinzufügen.
-- **Druckerziel**: HP Multi Jet Fusion, PA11. Bei Materialwechsel überall
-  nachziehen (Script, README, ggf. CLAUDE.md).
-- **Sprache**: README und Logbuch auf Deutsch, Script-Kommentare auf Englisch
-  (damit das Script auch in internationalen Kontexten lesbar bleibt).
-- **Keine automatischen Git-Commits** — erst auf explizite Aufforderung
-  committen oder pushen.
-
-## Tool-Nutzung
-
-- `rg` / `ripgrep` statt `grep`.
-- Dateisuche über `Glob`, keine `find`-Aufrufe.
-- Dedizierte Tools (`Read`, `Edit`, `Write`) bevorzugen vor `Bash cat`/`sed`/
-  `echo >`.
+- **CAD-Toolchain**: `build123d` + `ocp-vscode` über `./run`. Kein FreeCAD.
+- **Single Source of Truth**: `VERSION`, Geometrie- und PA12-Materialwerte werden ausschließlich in `carbon_filter_build123d.py` gepflegt und von `fem/*.py` sowie `scripts/*.py` über `scripts/cad_params.py` (AST-Parser) eingelesen. Keine erneute Duplikation als hartkodierte Zahlen in Hilfsscripten.
+- **Druckerziel**: HP Multi Jet Fusion in **PA12** (`HP 3D HR PA 12 enabled by Evonik` oder vergleichbar; PA11 als duktilere Alternative).
+- **Sprache**: Projektdokumentation (`README.md`, `TODO.md`, `LOGBOOK.md`, `CLAUDE.md`) auf Deutsch mit einheitlicher `ß`-Schreibweise; Code und Script-Kommentare auf Englisch.
+- **Git**: Keine automatischen Commits oder Pushes ohne ausdrückliche Aufforderung.

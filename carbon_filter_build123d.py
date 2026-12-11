@@ -30,7 +30,7 @@ Why lid at the back, floor at the front:
 Insertion stop: the floor carries a flange that extends `flange_extra_y` mm
 beyond the body in Y ONLY (not in X — X is constrained by the 70 mm hard
 shaft opening, so any X-overshoot would block insertion). The flange is
-`floor` mm thick. Because its Y span (size_y + 2·flange_extra_y = 113 mm) is
+`floor` mm thick. Because its Y span (size_y + 2·flange_extra_y = 115 mm) is
 wider than the shaft hard height (100 mm), it catches on the shaft front
 frame at the top and bottom while passing cleanly through in X. The cassette
 protrudes `floor` mm (= 2.2 mm) from the opening — enough for finger access,
@@ -120,9 +120,9 @@ lid_thk = rabbet_depth
 fit_clear = 0.30
 
 # Hex perforation (same pattern on floor and lid → straight airflow).
-# 10 mm flats keeps open area ≈ 70 % while staying robust: each rim still
-# has 1.2 mm web (> MJF min 1.0 mm) and the 4 mm margin around the cavity
-# preserves frame stiffness.
+# 10 mm flats yields ~57 % open area (36 holes per face) while staying robust:
+# each rim still has 1.2 mm web (> MJF min 1.0 mm) and the 2.8 / 4.0 mm X/Y
+# margins around the cavity preserve frame stiffness.
 hex_flats = 10.0
 hex_web = 1.2
 hex_margin_x = 2.8
@@ -170,13 +170,6 @@ grip_notch_height = 5.0
 grip_notch_plane_offset = 1.0
 grip_notch_min_wall = 1.0
 grip_notch_cut = wall + grip_notch_plane_offset - grip_notch_min_wall
-
-# The earlier triangular passive-corner reliefs solved an insertion collision
-# but left a visible diagonal witness line on production parts. The stronger
-# two-depth receiver ledge now keeps hook-first assembly viable without that
-# cosmetic corner cut.
-passive_corner_relief_x = 0.0
-passive_corner_relief_y = 0.0
 
 # Internal anti-spread ties: permanent crossbars inside the trough envelope.
 # FEM showed the free upper rim is the weak mode; these bars tie the two long
@@ -679,25 +672,6 @@ with BuildPart() as lid_b:
             Rectangle(grip_lip_extend, grip_lip_width)
     extrude(amount=lid_thk)
 
-    if passive_corner_relief_x > 0.0 and passive_corner_relief_y > 0.0:
-        # Optional plan-view corner reliefs on the passive hook side.
-        with BuildSketch(Plane.XY.offset(size_z - lid_thk)) as _:
-            with BuildLine() as _bl:
-                Polyline(
-                    (-lid_x / 2, -lid_y / 2),
-                    (-lid_x / 2 + passive_corner_relief_x, -lid_y / 2),
-                    (-lid_x / 2, -lid_y / 2 + passive_corner_relief_y),
-                    close=True,
-                )
-                Polyline(
-                    (-lid_x / 2, lid_y / 2),
-                    (-lid_x / 2 + passive_corner_relief_x, lid_y / 2),
-                    (-lid_x / 2, lid_y / 2 - passive_corner_relief_y),
-                    close=True,
-                )
-            make_face()
-        extrude(amount=lid_thk, mode=Mode.SUBTRACT)
-
     # Hex perforation on the lid — same pattern as floor for straight flow
     with BuildSketch(Plane.XY.offset(size_z - lid_thk - 1.0)) as _:
         for cx, cy in hex_pattern:
@@ -757,7 +731,7 @@ with BuildPart() as lid_b:
     # fillet afterwards.
     # Top perimeter (0.5 mm): outer finish; no sharp rim against fingers
     # when the user taps the lid on to snap it in.
-    # Bottom perimeter (0.3 mm): lead-in into the rabbet seat during
+    # Bottom perimeter (0.2 mm): lead-in into the rabbet seat during
     # closing, gentle self-centering despite the 0.30 mm fit_clear. Light
     # enough to not steal meaningful contact area on the rabbet shelf.
     # Both filters exclude hex-outline edges (interior) and tab edges

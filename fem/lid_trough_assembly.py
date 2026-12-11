@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Rigid assembly-contact model for lid vs. trough, version 1.1.6.
+"""Rigid assembly-contact model for lid vs. trough.
 
 Scope:
 - full lid mesh against full trough mesh
@@ -27,29 +27,42 @@ import numpy as np
 import trimesh
 from trimesh.proximity import signed_distance
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.cad_params import VERSION, cad_float
+
 
 @dataclass(frozen=True)
 class Geometry:
-    version: str = "1.1.6"
-    size_x: float = 65.0
-    size_y: float = 95.0
-    size_z: float = 40.0
-    wall: float = 2.2
-    lid_thk: float = 2.5
-    hook_rail_capture: float = 1.1
-    hook_rail_depth: float = 2.1
-    hook_nose_outboard: float = 0.35
-    hook_rail_drop: float = 3.0
-    hook_rail_nose_height: float = 0.9
-    hook_tip_cham: float = 0.2
-    hook_slot_depth: float = 1.35
-    hook_slot_lead_depth: float = 0.55
-    hook_slot_floor_clearance: float = 0.4
-    hook_slot_roof_clearance: float = 0.35
-    hook_protr: float = 1.1
-    passive_corner_relief_x: float = 0.0
-    passive_corner_relief_y: float = 0.0
-    retainer_y_offset: float = 18.0
+    version: str = VERSION
+    size_x: float = cad_float("size_x")
+    size_y: float = cad_float("size_y")
+    size_z: float = cad_float("size_z")
+    wall: float = cad_float("wall")
+    floor: float = cad_float("floor")
+    shelf_w: float = cad_float("shelf_w")
+    fit_clear: float = cad_float("fit_clear")
+    lid_thk: float = cad_float("lid_thk")
+    hook_rail_capture: float = cad_float("hook_rail_capture")
+    hook_rail_depth: float = cad_float("hook_rail_depth")
+    hook_nose_outboard: float = cad_float("hook_nose_outboard")
+    hook_rail_drop: float = cad_float("hook_rail_drop")
+    hook_rail_nose_height: float = cad_float("hook_rail_nose_height")
+    hook_tip_cham: float = cad_float("hook_tip_cham")
+    hook_slot_depth: float = cad_float("hook_slot_depth")
+    hook_slot_lead_depth: float = cad_float("hook_slot_lead_depth")
+    hook_slot_floor_clearance: float = cad_float("hook_slot_floor_clearance")
+    hook_slot_roof_clearance: float = cad_float("hook_slot_roof_clearance")
+    hook_arm: float = cad_float("hook_arm")
+    hook_length: float = cad_float("hook_length")
+    hook_protr: float = cad_float("hook_protr")
+    hook_lead: float = cad_float("hook_lead")
+    hook_hold: float = cad_float("hook_hold")
+    hook_release: float = cad_float("hook_release")
+    slot_h: float = cad_float("slot_h")
+    retainer_y_offset: float = cad_float("retainer_y_offset")
 
     @property
     def cavity_x(self) -> float:
@@ -61,7 +74,7 @@ class Geometry:
 
     @property
     def lid_x(self) -> float:
-        return self.cavity_x + 2.0 - 0.6
+        return self.cavity_x + 2.0 * self.shelf_w - 2.0 * self.fit_clear
 
     @property
     def arm_top_z(self) -> float:
@@ -112,6 +125,34 @@ class Geometry:
     def hook_slot_lead_center_z(self) -> float:
         return (self.arm_top_z + self.hook_slot_roof_z) / 2.0
 
+    @property
+    def arm_tip_z(self) -> float:
+        return self.arm_top_z - self.hook_length
+
+    @property
+    def catch_z_min(self) -> float:
+        return self.arm_tip_z + self.hook_lead
+
+    @property
+    def catch_z_max(self) -> float:
+        return self.catch_z_min + self.hook_hold
+
+    @property
+    def release_top_z(self) -> float:
+        return self.catch_z_max + self.hook_release
+
+    @property
+    def catch_center_z(self) -> float:
+        return self.catch_z_min + self.hook_hold / 2.0
+
+    @property
+    def slot_z_min(self) -> float:
+        return self.catch_center_z - self.slot_h / 2.0
+
+    @property
+    def slot_z_max(self) -> float:
+        return self.catch_center_z + self.slot_h / 2.0
+
 
 @dataclass(frozen=True)
 class PoseCheck:
@@ -157,13 +198,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--lid",
         type=Path,
-        default=Path("output/STL/lid.stl"),
+        default=ROOT / "output/STL/lid.stl",
         help="Path to lid STL.",
     )
     parser.add_argument(
         "--trough",
         type=Path,
-        default=Path("output/STL/trough.stl"),
+        default=ROOT / "output/STL/trough.stl",
         help="Path to trough STL.",
     )
     parser.add_argument(

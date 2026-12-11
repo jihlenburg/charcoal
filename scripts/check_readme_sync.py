@@ -17,7 +17,6 @@ Run:
 
 from __future__ import annotations
 
-import ast
 import re
 import sys
 from dataclasses import dataclass
@@ -25,33 +24,12 @@ from pathlib import Path
 from typing import Callable
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "carbon_filter_build123d.py"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.cad_params import CAD_SCRIPT as SCRIPT, load_cad_params, version_slug
+
 README = ROOT / "README.md"
-
-
-def parse_constants(path: Path) -> dict[str, object]:
-    """Return {name: value} for module-level Name = literal assignments.
-
-    Also resolves single-name aliases like `lid_thk = rabbet_depth` against
-    already-parsed constants, in source order — sufficient for the script's
-    parameter block.
-    """
-    tree = ast.parse(path.read_text())
-    out: dict[str, object] = {}
-    for node in tree.body:
-        if not isinstance(node, ast.Assign) or len(node.targets) != 1:
-            continue
-        tgt = node.targets[0]
-        if not isinstance(tgt, ast.Name):
-            continue
-        try:
-            out[tgt.id] = ast.literal_eval(node.value)
-            continue
-        except ValueError:
-            pass
-        if isinstance(node.value, ast.Name) and node.value.id in out:
-            out[tgt.id] = out[node.value.id]
-    return out
 
 
 def fmt_num(v: object) -> str:
@@ -92,7 +70,7 @@ def lit(template: str) -> Callable[[object], str]:
 def version_underscored(value: object) -> str:
     """Version "1.1.6" → "1_1_6" for embedded filenames."""
     assert isinstance(value, str)
-    return re.escape(value.replace(".", "_"))
+    return re.escape(version_slug(value))
 
 
 @dataclass
@@ -227,8 +205,8 @@ def main() -> int:
         print(f"FATAL: {README} not found", file=sys.stderr)
         return 2
 
-    params = parse_constants(SCRIPT)
-    readme = README.read_text()
+    params = load_cad_params(SCRIPT)
+    readme = README.read_text(encoding="utf-8")
 
     failures: list[str] = []
     passes = 0

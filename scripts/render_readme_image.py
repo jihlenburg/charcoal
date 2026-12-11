@@ -19,9 +19,14 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.cad_params import VERSION_SLUG
+
 DEFAULT_TROUGH = ROOT / "output/STL/trough.stl"
 DEFAULT_LID = ROOT / "output/STL/lid.stl"
-DEFAULT_OUTPUT = ROOT / "docs/assets/charcoal_filter_v1_1_6_render.png"
+DEFAULT_OUTPUT = ROOT / f"docs/assets/charcoal_filter_v{VERSION_SLUG}_render.png"
 LID_EXPLODE_Z_MM = 26.0
 
 

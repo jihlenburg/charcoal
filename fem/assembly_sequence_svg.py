@@ -3,8 +3,8 @@
 """Generate simple SVG assembly drawings for lid/trough insertion.
 
 Outputs:
-- output/assembly/lid_trough_assembly_sequence_v1_1_6.svg
-- output/assembly/lid_trough_snap_detail_v1_1_6.svg
+- output/assembly/lid_trough_assembly_sequence_v<VERSION>.svg
+- output/assembly/lid_trough_snap_detail_v<VERSION>.svg
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fem.lid_trough_assembly import Geometry, analyze
+from scripts.cad_params import version_slug
 
 
 def mm_to_svg(points, origin_x, origin_y, scale):
@@ -48,13 +49,23 @@ def transform_xz(points, pivot_x, pivot_z, angle_deg, dx_mm, dz_mm):
 def trough_shapes(geom: Geometry):
     body_half = geom.size_x / 2.0
     cavity_half = geom.cavity_x / 2.0
-    rabbet_half = cavity_half + 1.0
+    rabbet_half = cavity_half + geom.shelf_w
     hook_pocket_outer = -(cavity_half + geom.hook_slot_depth)
     hook_lead_outer = -(cavity_half + geom.hook_slot_lead_depth)
 
-    outer = [(-body_half, 0.0), (body_half, 0.0), (body_half, 40.0), (-body_half, 40.0)]
-    cavity_main = [(-cavity_half, 2.2), (cavity_half, 2.2), (cavity_half, 37.5), (-cavity_half, 37.5)]
-    cavity_rabbet = [(-rabbet_half, 37.5), (rabbet_half, 37.5), (rabbet_half, 40.0), (-rabbet_half, 40.0)]
+    outer = [(-body_half, 0.0), (body_half, 0.0), (body_half, geom.size_z), (-body_half, geom.size_z)]
+    cavity_main = [
+        (-cavity_half, geom.floor),
+        (cavity_half, geom.floor),
+        (cavity_half, geom.arm_top_z),
+        (-cavity_half, geom.arm_top_z),
+    ]
+    cavity_rabbet = [
+        (-rabbet_half, geom.arm_top_z),
+        (rabbet_half, geom.arm_top_z),
+        (rabbet_half, geom.size_z),
+        (-rabbet_half, geom.size_z),
+    ]
     hook_pocket = [
         (hook_pocket_outer, geom.hook_slot_bottom_z),
         (-cavity_half, geom.hook_slot_bottom_z),
@@ -67,7 +78,12 @@ def trough_shapes(geom: Geometry):
         (-cavity_half, geom.arm_top_z),
         (hook_lead_outer, geom.arm_top_z),
     ]
-    snap_slot = [(cavity_half, 28.6), (body_half, 28.6), (body_half, 29.4), (cavity_half, 29.4)]
+    snap_slot = [
+        (cavity_half, geom.slot_z_min),
+        (body_half, geom.slot_z_min),
+        (body_half, geom.slot_z_max),
+        (cavity_half, geom.slot_z_max),
+    ]
     return outer, cavity_main, cavity_rabbet, hook_pocket, hook_lead, snap_slot
 
 
@@ -78,43 +94,35 @@ def lid_outline(geom: Geometry):
     hook_depth_x = -lid_half + geom.hook_rail_depth
     hook_nose_x = -lid_half - geom.hook_nose_outboard
     hook_nose_cham_x = hook_nose_x + geom.hook_tip_cham
-    hook_nose_cham_z = 34.5 + geom.hook_tip_cham
-    arm_inner_x = cavity_half - 1.0
+    hook_nose_cham_z = geom.hook_nose_bottom_z + geom.hook_tip_cham
+    arm_inner_x = cavity_half - geom.hook_arm
     arm_outer_x = cavity_half
     snap_lip_x = cavity_half + geom.hook_protr
 
-    slab = [(-lid_half, 37.5), (lid_half, 37.5), (lid_half, 40.0), (-lid_half, 40.0)]
-    passive_relief_lo = []
-    passive_relief_hi = []
-    if geom.passive_corner_relief_x > 0.0 and geom.passive_corner_relief_y > 0.0:
-        passive_relief_lo = [
-            (-lid_half, 37.5),
-            (-lid_half + geom.passive_corner_relief_x, 37.5),
-            (-lid_half, 37.5 + geom.passive_corner_relief_y),
-        ]
-        passive_relief_hi = [
-            (-lid_half, 40.0),
-            (-lid_half + geom.passive_corner_relief_x, 40.0),
-            (-lid_half, 40.0 - geom.passive_corner_relief_y),
-        ]
+    slab = [
+        (-lid_half, geom.arm_top_z),
+        (lid_half, geom.arm_top_z),
+        (lid_half, geom.size_z),
+        (-lid_half, geom.size_z),
+    ]
     hook = [
-        (hook_capture_x, 37.5),
-        (hook_depth_x, 37.5),
-        (hook_depth_x, 34.5),
-        (hook_nose_cham_x, 34.5),
+        (hook_capture_x, geom.arm_top_z),
+        (hook_depth_x, geom.arm_top_z),
+        (hook_depth_x, geom.hook_nose_bottom_z),
+        (hook_nose_cham_x, geom.hook_nose_bottom_z),
         (hook_nose_x, hook_nose_cham_z),
-        (hook_capture_x, 35.4),
+        (hook_capture_x, geom.hook_nose_top_z),
     ]
     snap = [
-        (arm_inner_x, 37.5),
-        (arm_outer_x, 37.5),
-        (arm_outer_x, 27.3),
-        (snap_lip_x, 28.8),
-        (snap_lip_x, 29.2),
-        (arm_outer_x, 32.0),
-        (arm_outer_x, 37.5),
+        (arm_inner_x, geom.arm_top_z),
+        (arm_outer_x, geom.arm_top_z),
+        (arm_outer_x, geom.arm_tip_z),
+        (snap_lip_x, geom.catch_z_min),
+        (snap_lip_x, geom.catch_z_max),
+        (arm_outer_x, geom.release_top_z),
+        (arm_outer_x, geom.arm_top_z),
     ]
-    return slab, passive_relief_lo, passive_relief_hi, hook, snap
+    return slab, hook, snap
 
 
 def svg_header(width, height):
@@ -145,7 +153,7 @@ def draw_trough(panel_x, panel_y, scale, geom: Geometry):
 
 
 def draw_lid(panel_x, panel_y, scale, geom: Geometry, angle_deg, dx_mm, dz_mm, opacity="0.92"):
-    slab, relief_lo, relief_hi, hook, snap = lid_outline(geom)
+    slab, hook, snap = lid_outline(geom)
     pivot_x = geom.hook_pivot[0]
     pivot_z = geom.hook_pivot[2]
     items = []
@@ -157,17 +165,6 @@ def draw_lid(panel_x, panel_y, scale, geom: Geometry, angle_deg, dx_mm, dz_mm, o
         items.append(
             f'  <polygon points="{mm_to_svg(poly, panel_x, panel_y, scale)}" '
             f'fill="{fill}" fill-opacity="{opacity}" stroke="#1d4ed8" stroke-width="2"/>\n'
-        )
-    # show optional passive corner reliefs as white cut triangles on the slab
-    for poly in (
-        transform_xz(relief_lo, pivot_x, pivot_z, angle_deg, dx_mm, dz_mm),
-        transform_xz(relief_hi, pivot_x, pivot_z, angle_deg, dx_mm, dz_mm),
-    ):
-        if not poly:
-            continue
-        items.append(
-            f'  <polygon points="{mm_to_svg(poly, panel_x, panel_y, scale)}" '
-            'fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>\n'
         )
     return "".join(items)
 
@@ -230,13 +227,18 @@ def generate_snap_detail_svg(out_path: Path, geom: Geometry, snap_mm: float):
     # Right wall with slot
     body_half = geom.size_x / 2.0
     cavity_half = geom.cavity_x / 2.0
-    wall = [(cavity_half, 20.0), (body_half, 20.0), (body_half, 37.5), (cavity_half, 37.5)]
-    slot = [(cavity_half, 28.6), (body_half, 28.6), (body_half, 29.4), (cavity_half, 29.4)]
+    wall = [(cavity_half, 20.0), (body_half, 20.0), (body_half, geom.arm_top_z), (cavity_half, geom.arm_top_z)]
+    slot = [
+        (cavity_half, geom.slot_z_min),
+        (body_half, geom.slot_z_min),
+        (body_half, geom.slot_z_max),
+        (cavity_half, geom.slot_z_max),
+    ]
     svg.append(f'  <polygon points="{mm_to_svg(wall, origin_x, origin_y, scale)}" fill="#d1d5db" stroke="#4b5563" stroke-width="2"/>\n')
     svg.append(f'  <polygon points="{mm_to_svg(slot, origin_x, origin_y, scale)}" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5"/>\n')
 
     # Open-position tab and closed-position tab
-    _, _, _, _, open_tab = lid_outline(geom)
+    _, _, open_tab = lid_outline(geom)
     closed_tab = [(x - snap_mm, z) for x, z in open_tab]
     svg.append(f'  <polygon points="{mm_to_svg(open_tab, origin_x, origin_y, scale)}" fill="#93c5fd" fill-opacity="0.35" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 4"/>\n')
     svg.append(f'  <polygon points="{mm_to_svg(closed_tab, origin_x, origin_y, scale)}" fill="#60a5fa" fill-opacity="0.90" stroke="#1d4ed8" stroke-width="2"/>\n')
@@ -261,9 +263,9 @@ def main() -> int:
     result = analyze(lid_mesh, trough_mesh, geom, penetration_tol_mm=0.15)
 
     out_dir = root / "output" / "assembly"
-    version_slug = geom.version.replace(".", "_")
+    slug = version_slug(geom.version)
     generate_sequence_svg(
-        out_dir / f"lid_trough_assembly_sequence_v{version_slug}.svg",
+        out_dir / f"lid_trough_assembly_sequence_v{slug}.svg",
         geom=geom,
         angle_deg=result.best_pose.angle_deg,
         dx_mm=result.best_pose.dx_mm,
@@ -272,7 +274,7 @@ def main() -> int:
         snap_mm=max(0.0, result.closing_path.snap_max_interference_mm),
     )
     generate_snap_detail_svg(
-        out_dir / f"lid_trough_snap_detail_v{version_slug}.svg",
+        out_dir / f"lid_trough_snap_detail_v{slug}.svg",
         geom=geom,
         snap_mm=max(0.0, result.closing_path.snap_max_interference_mm),
     )

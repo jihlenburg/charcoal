@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Local linear-elastic FEM for the v1.1.6 snap tab.
+"""Local linear-elastic FEM for the active snap tab.
 
 This is intentionally a focused Phase-1 model:
 
 - one active snap tab only
-- current v1.1.6 nose geometry
+- current nose geometry read directly from carbon_filter_build123d.py
 - 3D tetra mesh generated with Gmsh
 - solved with scikit-fem as small-strain linear elasticity
 - load applied on the real catch face, not at the absolute tip
@@ -24,6 +24,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.cad_params import VERSION, cad_float
 
 try:
     import gmsh
@@ -54,15 +60,15 @@ except ImportError as exc:  # pragma: no cover - dependency guard
 
 @dataclass(frozen=True)
 class SnapGeometry:
-    version: str = "1.1.6"
-    hook_width: float = 6.0
-    hook_arm: float = 1.0
-    hook_length: float = 10.2
-    hook_protr: float = 1.1
-    hook_lead: float = 1.5
-    hook_hold: float = 0.4
-    hook_release: float = 2.8
-    fit_clear: float = 0.30
+    version: str = VERSION
+    hook_width: float = cad_float("hook_width")
+    hook_arm: float = cad_float("hook_arm")
+    hook_length: float = cad_float("hook_length")
+    hook_protr: float = cad_float("hook_protr")
+    hook_lead: float = cad_float("hook_lead")
+    hook_hold: float = cad_float("hook_hold")
+    hook_release: float = cad_float("hook_release")
+    fit_clear: float = cad_float("fit_clear")
     mesh_size: float = 0.25
 
     @property
@@ -80,13 +86,13 @@ class SnapGeometry:
 
 @dataclass(frozen=True)
 class Pa12Material:
-    modulus_nominal: float = 2150.0
-    modulus_low: float = 1650.0
-    modulus_high: float = 2200.0
+    modulus_nominal: float = cad_float("snap_modulus")
+    modulus_low: float = cad_float("snap_modulus_lo")
+    modulus_high: float = cad_float("snap_modulus_hi")
     poisson: float = 0.40
-    yield_strain_low: float = 0.09
-    yield_strain_high: float = 0.11
-    release_mu: float = 0.20
+    yield_strain_low: float = cad_float("pa12_yield_lo")
+    yield_strain_high: float = cad_float("pa12_yield_hi")
+    release_mu: float = cad_float("release_mu")
 
 
 @dataclass(frozen=True)
@@ -119,7 +125,7 @@ class FemResult:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Local FEM for the v1.1.6 PA12 snap tab."
+        description=f"Local FEM for the v{VERSION} PA12 snap tab."
     )
     parser.add_argument(
         "--mesh-size",
@@ -146,7 +152,7 @@ def build_local_snap_mesh(geom: SnapGeometry, mesh_path: Path) -> None:
     gmsh.initialize()
     try:
         gmsh.option.setNumber("General.Terminal", 0)
-        gmsh.model.add("snap_fit_v110")
+        gmsh.model.add("snap_fit")
         occ = gmsh.model.occ
 
         points = [
@@ -327,7 +333,7 @@ def analyze(
     vtk_path: Path | None,
 ) -> FemResult:
     with tempfile.TemporaryDirectory() as tmpdir:
-        mesh_path = Path(tmpdir) / "snap_fit_v110.msh"
+        mesh_path = Path(tmpdir) / "snap_fit.msh"
         build_local_snap_mesh(geom, mesh_path)
         mesh = MeshTet.load(str(mesh_path))
 
@@ -475,7 +481,7 @@ def print_report(result: FemResult) -> None:
     print(
         "Note:                     This model resolves the real catch face and "
         "is therefore more conservative than the simple cantilever formula. "
-        "The actual v1.1.6 arm-root fillet is not modeled explicitly here."
+        "The arm-root fillet is not modeled explicitly here."
     )
 
 

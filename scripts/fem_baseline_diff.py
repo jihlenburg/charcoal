@@ -189,7 +189,7 @@ def update_baseline() -> int:
     if missing:
         print("\nNo current output for:")
         for s in missing:
-            print(f"  {s}  (run the corresponding ./run fem-* command first)")
+            print(f"  {s}  (run ./run fem-all or the corresponding ./run fem-* --json ... command first)")
     return 0 if promoted and not missing else (1 if missing else 0)
 
 
@@ -218,7 +218,7 @@ def main() -> int:
         cur = find_current(solver)
         baseline = BASELINE_DIR / f"{solver}.json"
         if cur is None:
-            all_results.append((solver, "no current run output found", False))
+            all_results.append((solver, "no current run output found (run ./run fem-all first)", False))
             continue
         if not baseline.exists():
             all_results.append((solver, f"no baseline at {baseline.name}", False))

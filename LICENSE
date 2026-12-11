@@ -20,7 +20,8 @@ This includes:
   filter cassette
 - generated CAD/print assets under `output/STEP/`, `output/STL/`, and
   `output/assembly/`
-- generated engineering validation artifacts under `output/FEM/`
+- generated engineering validation artifacts and renders under `output/FEM/`
+  and `docs/assets/`
 - design documentation in `README.md`, `TODO.md`, and `LOGBOOK.md`
 
 See `LICENSES/CERN-OHL-S-2.0.txt` for the full license text.
@@ -35,6 +36,7 @@ This includes:
 
 - `run`
 - `fem/*.py`
+- `scripts/*.py`
 - software portions of `carbon_filter_build123d.py`
 
 To the extent `carbon_filter_build123d.py` is treated as software rather than

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Local retention check for the passive v1.1.6 hook rail.
+"""Local retention check for the passive hook rail.
 
 This model is intentionally focused:
 
@@ -24,6 +24,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.cad_params import VERSION, cad_float
 
 try:
     import gmsh
@@ -54,20 +60,20 @@ except ImportError as exc:  # pragma: no cover - dependency guard
 
 @dataclass(frozen=True)
 class HookGeometry:
-    version: str = "1.1.6"
-    size_x: float = 65.0
-    wall: float = 2.2
-    shelf_w: float = 1.0
-    fit_clear: float = 0.30
-    hook_rail_width: float = 34.0
-    hook_rail_drop: float = 3.0
-    hook_rail_depth: float = 2.1
-    hook_rail_capture: float = 1.1
-    hook_rail_nose_height: float = 0.9
-    hook_slot_depth: float = 1.35
-    hook_slot_lead_depth: float = 0.55
-    hook_nose_outboard: float = 0.35
-    hook_tip_cham: float = 0.2
+    version: str = VERSION
+    size_x: float = cad_float("size_x")
+    wall: float = cad_float("wall")
+    shelf_w: float = cad_float("shelf_w")
+    fit_clear: float = cad_float("fit_clear")
+    hook_rail_width: float = cad_float("hook_rail_width")
+    hook_rail_drop: float = cad_float("hook_rail_drop")
+    hook_rail_depth: float = cad_float("hook_rail_depth")
+    hook_rail_capture: float = cad_float("hook_rail_capture")
+    hook_rail_nose_height: float = cad_float("hook_rail_nose_height")
+    hook_slot_depth: float = cad_float("hook_slot_depth")
+    hook_slot_lead_depth: float = cad_float("hook_slot_lead_depth")
+    hook_nose_outboard: float = cad_float("hook_nose_outboard")
+    hook_tip_cham: float = cad_float("hook_tip_cham")
     load_patch_x: float = 0.35
     mesh_size: float = 0.30
 
@@ -111,12 +117,12 @@ class HookGeometry:
 
 @dataclass(frozen=True)
 class Pa12Material:
-    modulus_nominal: float = 2150.0
-    modulus_low: float = 1650.0
-    modulus_high: float = 2200.0
+    modulus_nominal: float = cad_float("snap_modulus")
+    modulus_low: float = cad_float("snap_modulus_lo")
+    modulus_high: float = cad_float("snap_modulus_hi")
     poisson: float = 0.40
-    yield_strain_low: float = 0.09
-    yield_strain_high: float = 0.11
+    yield_strain_low: float = cad_float("pa12_yield_lo")
+    yield_strain_high: float = cad_float("pa12_yield_hi")
 
 
 @dataclass(frozen=True)

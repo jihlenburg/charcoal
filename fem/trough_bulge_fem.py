@@ -4,16 +4,16 @@
 
 This is a focused design check, not a granular-material simulation:
 
-- simplified trough shell with the current v1.1.6 wall/floor/rabbet geometry
-- optional internal vertical ribs, segmented top belts, or permanent internal
-  cross-ties between the two long X-side walls
+- simplified trough shell with wall/floor/rabbet geometry from carbon_filter_build123d.py
+- compares the plain open trough against the current trough with permanent
+  internal cross-ties between the two long X-side walls
 - uniform lateral pressure on the inside of the long side walls
 - PA12 small-strain linear elasticity solved with scikit-fem
 
 The result should be read as "wall compliance per kPa of packing pressure".
 Real pellet stuffing pressure is hand/process dependent, so the useful output
-is the comparison between variants and the pressure required to reach a visible
-bulge, not a single absolute pass/fail number.
+is the comparison between plain vs. current geometry and the pressure required
+to reach a visible bulge, not a single absolute pass/fail number.
 """
 
 from __future__ import annotations
@@ -27,6 +27,12 @@ from pathlib import Path
 
 import meshio
 import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.cad_params import VERSION, cad_float, cad_tuple_floats
 
 try:
     import gmsh
@@ -56,35 +62,19 @@ except ImportError as exc:  # pragma: no cover - dependency guard
 
 @dataclass(frozen=True)
 class TroughGeometry:
-    version: str = "1.1.6"
-    size_x: float = 65.0
-    size_y: float = 95.0
-    size_z: float = 40.0
-    wall: float = 2.2
-    floor: float = 2.2
-    shelf_w: float = 1.0
-    rabbet_depth: float = 2.5
-    rib_count_per_side: int = 3
-    rib_depth: float = 1.2
-    rib_width: float = 2.0
-    rib_z_clearance: float = 1.0
-    belt_depth: float = 1.4
-    belt_height: float = 4.8
-    belt_top_clearance: float = 0.3
-    belt_end_clearance: float = 1.0
-    belt_feature_clearance_y: float = 3.0
-    hook_rail_width: float = 34.0
-    hook_width: float = 6.0
-    retainer_y_offset: float = 18.0
-    outer_belt_depth: float = 1.0
-    outer_belt_height: float = 6.0
-    outer_belt_top_clearance: float = 0.0
-    lid_thk: float = 2.5
-    hook_rail_drop: float = 3.0
-    tie_width_y: float = 2.2
-    tie_height_z: float = 1.4
-    tie_lid_gap: float = 4.0
-    tie_y_offsets: tuple[float, ...] = (-36.0, 0.0, 36.0)
+    version: str = VERSION
+    size_x: float = cad_float("size_x")
+    size_y: float = cad_float("size_y")
+    size_z: float = cad_float("size_z")
+    wall: float = cad_float("wall")
+    floor: float = cad_float("floor")
+    shelf_w: float = cad_float("shelf_w")
+    rabbet_depth: float = cad_float("rabbet_depth")
+    lid_thk: float = cad_float("lid_thk")
+    tie_width_y: float = cad_float("anti_bulge_tie_width_y")
+    tie_height_z: float = cad_float("anti_bulge_tie_height_z")
+    tie_lid_gap: float = cad_float("anti_bulge_tie_lid_gap")
+    tie_y_offsets: tuple[float, ...] = cad_tuple_floats("anti_bulge_tie_y_offsets")
     mesh_size: float = 1.45
 
     @property
@@ -112,74 +102,6 @@ class TroughGeometry:
         return self.rabbet_z - self.floor
 
     @property
-    def rib_z0(self) -> float:
-        return self.floor + self.rib_z_clearance
-
-    @property
-    def rib_height(self) -> float:
-        return self.rabbet_z - self.rib_z0
-
-    @property
-    def rib_y_offsets(self) -> tuple[float, ...]:
-        if self.rib_count_per_side <= 0:
-            return ()
-        usable_y = self.cavity_y - 2.0 * self.rib_width
-        if self.rib_count_per_side == 1:
-            return (0.0,)
-        step = usable_y / self.rib_count_per_side
-        start = -usable_y / 2.0 + step / 2.0
-        return tuple(start + step * idx for idx in range(self.rib_count_per_side))
-
-    @property
-    def belt_top_z(self) -> float:
-        return self.rabbet_z - self.belt_top_clearance
-
-    @property
-    def belt_z0(self) -> float:
-        return self.belt_top_z - self.belt_height
-
-    @property
-    def retainer_y_offsets(self) -> tuple[float, float]:
-        return (-self.retainer_y_offset, self.retainer_y_offset)
-
-    @property
-    def belt_y_min(self) -> float:
-        return -self.cavity_y / 2.0 + self.belt_end_clearance
-
-    @property
-    def belt_y_max(self) -> float:
-        return self.cavity_y / 2.0 - self.belt_end_clearance
-
-    @property
-    def passive_belt_segments(self) -> tuple[tuple[float, float], ...]:
-        gap = (
-            -self.hook_rail_width / 2.0 - self.belt_feature_clearance_y,
-            self.hook_rail_width / 2.0 + self.belt_feature_clearance_y,
-        )
-        return y_segments_with_gaps(self.belt_y_min, self.belt_y_max, [gap])
-
-    @property
-    def snap_belt_segments(self) -> tuple[tuple[float, float], ...]:
-        half_gap = self.hook_width / 2.0 + self.belt_feature_clearance_y
-        gaps = [
-            (y - half_gap, y + half_gap)
-            for y in self.retainer_y_offsets
-        ]
-        return y_segments_with_gaps(self.belt_y_min, self.belt_y_max, gaps)
-
-    @property
-    def outer_belt_top_z(self) -> float:
-        return self.size_z - self.outer_belt_top_clearance
-
-    @property
-    def outer_belt_z0(self) -> float:
-        return self.outer_belt_top_z - self.outer_belt_height
-
-    @property
-    def hook_nose_bottom_z(self) -> float:
-        return self.size_z - self.lid_thk - self.hook_rail_drop
-
-    @property
     def arm_top_z(self) -> float:
         return self.size_z - self.lid_thk
 
@@ -194,10 +116,10 @@ class TroughGeometry:
 
 @dataclass(frozen=True)
 class Pa12Material:
-    modulus_nominal: float = 2150.0
+    modulus_nominal: float = cad_float("snap_modulus")
     poisson: float = 0.40
-    yield_strain_low: float = 0.09
-    yield_strain_high: float = 0.11
+    yield_strain_low: float = cad_float("pa12_yield_lo")
+    yield_strain_high: float = cad_float("pa12_yield_hi")
 
 
 @dataclass(frozen=True)
@@ -247,69 +169,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--variant",
-        choices=(
-            "plain",
-            "current",
-            "ribs",
-            "belt",
-            "outer-belt",
-            "both",
-            "all",
-        ),
-        default="all",
+        choices=("plain", "current", "both"),
+        default="both",
         help="Geometry variant to solve (default: %(default)s).",
     )
     parser.add_argument(
         "--support",
         choices=("open", "lid", "both"),
-        default="both",
+        default="open",
         help=(
             "open = lid off during filling, floor table-supported in Z only; "
             "lid = same plus X spread constrained at the top rabbet as a "
             "seated-lid proxy (default: %(default)s)."
         ),
-    )
-    parser.add_argument(
-        "--rib-count",
-        type=int,
-        default=TroughGeometry.rib_count_per_side,
-        help="Number of ribs per long wall for the ribs variant.",
-    )
-    parser.add_argument(
-        "--rib-depth",
-        type=float,
-        default=TroughGeometry.rib_depth,
-        help="Rib protrusion into the cavity in mm.",
-    )
-    parser.add_argument(
-        "--rib-width",
-        type=float,
-        default=TroughGeometry.rib_width,
-        help="Rib width along Y in mm.",
-    )
-    parser.add_argument(
-        "--belt-depth",
-        type=float,
-        default=TroughGeometry.belt_depth,
-        help="Anti-spread belt protrusion into the cavity in mm.",
-    )
-    parser.add_argument(
-        "--belt-height",
-        type=float,
-        default=TroughGeometry.belt_height,
-        help="Anti-spread belt height in mm.",
-    )
-    parser.add_argument(
-        "--outer-belt-depth",
-        type=float,
-        default=TroughGeometry.outer_belt_depth,
-        help="External top bead protrusion beyond each X wall in mm.",
-    )
-    parser.add_argument(
-        "--outer-belt-height",
-        type=float,
-        default=TroughGeometry.outer_belt_height,
-        help="External top bead height in mm.",
     )
     parser.add_argument(
         "--json",
@@ -327,37 +199,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional directory for PNG/SVG outer-wall bulge heatmaps.",
     )
     return parser
-
-
-def y_segments_with_gaps(
-    y_min: float,
-    y_max: float,
-    gaps: list[tuple[float, float]],
-) -> tuple[tuple[float, float], ...]:
-    clipped: list[tuple[float, float]] = []
-    for gap_min, gap_max in gaps:
-        lo = max(y_min, gap_min)
-        hi = min(y_max, gap_max)
-        if hi > lo:
-            clipped.append((lo, hi))
-    clipped.sort()
-
-    merged: list[list[float]] = []
-    for lo, hi in clipped:
-        if not merged or lo > merged[-1][1]:
-            merged.append([lo, hi])
-        else:
-            merged[-1][1] = max(merged[-1][1], hi)
-
-    segments: list[tuple[float, float]] = []
-    cursor = y_min
-    for lo, hi in merged:
-        if lo > cursor:
-            segments.append((cursor, lo))
-        cursor = max(cursor, hi)
-    if cursor < y_max:
-        segments.append((cursor, y_max))
-    return tuple(segments)
 
 
 def add_box(
@@ -491,78 +332,6 @@ def build_trough_mesh(
             ]
         )
 
-        if variant == "ribs":
-            for y in geom.rib_y_offsets:
-                volumes.extend(
-                    [
-                        add_box(
-                            occ,
-                            geom.cavity_x / 2.0 - geom.rib_depth,
-                            y - geom.rib_width / 2.0,
-                            geom.rib_z0,
-                            geom.rib_depth,
-                            geom.rib_width,
-                            geom.rib_height,
-                        ),
-                        add_box(
-                            occ,
-                            -geom.cavity_x / 2.0,
-                            y - geom.rib_width / 2.0,
-                            geom.rib_z0,
-                            geom.rib_depth,
-                            geom.rib_width,
-                            geom.rib_height,
-                        ),
-                    ]
-                )
-
-        if variant == "belt":
-            for side, segments in (
-                (-1.0, geom.passive_belt_segments),
-                (1.0, geom.snap_belt_segments),
-            ):
-                x0 = (
-                    side * geom.cavity_x / 2.0 - geom.belt_depth
-                    if side > 0.0
-                    else -geom.cavity_x / 2.0
-                )
-                for y0, y1 in segments:
-                    volumes.append(
-                        add_box(
-                            occ,
-                            x0,
-                            y0,
-                            geom.belt_z0,
-                            geom.belt_depth,
-                            y1 - y0,
-                            geom.belt_height,
-                        )
-                    )
-
-        if variant == "outer-belt":
-            volumes.extend(
-                [
-                    add_box(
-                        occ,
-                        geom.size_x / 2.0,
-                        -geom.size_y / 2.0,
-                        geom.outer_belt_z0,
-                        geom.outer_belt_depth,
-                        geom.size_y,
-                        geom.outer_belt_height,
-                    ),
-                    add_box(
-                        occ,
-                        -geom.size_x / 2.0 - geom.outer_belt_depth,
-                        -geom.size_y / 2.0,
-                        geom.outer_belt_z0,
-                        geom.outer_belt_depth,
-                        geom.size_y,
-                        geom.outer_belt_height,
-                    ),
-                ]
-            )
-
         if variant == "current":
             for y in geom.tie_y_offsets:
                 volumes.append(
@@ -643,8 +412,8 @@ def loaded_side_triangles(
     )
     x_facing = np.abs(nx) >= 0.65
 
-    # Exclude exterior faces at X=+/-size_x/2. Keep the lower cavity wall,
-    # upper rabbet wall, and rib front faces.
+    # Exclude exterior faces at X=+/-size_x/2. Keep the lower cavity wall
+    # and upper rabbet wall.
     right_inner = (
         (x > 0.0)
         & (x < geom.size_x / 2.0 - 0.2)
@@ -1086,22 +855,6 @@ def print_report(results: list[BulgeResult], geom: TroughGeometry) -> None:
         f"{geom.cavity_x:.1f}×{geom.cavity_y:.1f} mm"
     )
     print(
-        "Rib candidate:             "
-        f"{geom.rib_count_per_side} per side, "
-        f"{geom.rib_width:.1f} mm wide × {geom.rib_depth:.1f} mm deep"
-    )
-    print(
-        "Belt candidate:            "
-        f"{len(geom.passive_belt_segments) + len(geom.snap_belt_segments)} "
-        f"segments, {geom.belt_height:.1f} mm tall × "
-        f"{geom.belt_depth:.1f} mm deep"
-    )
-    print(
-        "Outer bead candidate:      "
-        f"{geom.outer_belt_height:.1f} mm tall × "
-        f"{geom.outer_belt_depth:.1f} mm protrusion each X side"
-    )
-    print(
         "Current tie bars:          "
         f"{len(geom.tie_y_offsets)} bars, "
         f"{geom.tie_width_y:.1f} mm wide × {geom.tie_height_z:.1f} mm tall, "
@@ -1167,24 +920,10 @@ def json_ready(results: list[BulgeResult]) -> list[dict[str, object]]:
 
 def main() -> int:
     args = build_parser().parse_args()
-    geom = TroughGeometry(
-        mesh_size=args.mesh_size,
-        rib_count_per_side=args.rib_count,
-        rib_depth=args.rib_depth,
-        rib_width=args.rib_width,
-        belt_depth=args.belt_depth,
-        belt_height=args.belt_height,
-        outer_belt_depth=args.outer_belt_depth,
-        outer_belt_height=args.outer_belt_height,
-    )
+    geom = TroughGeometry(mesh_size=args.mesh_size)
     material = Pa12Material()
 
-    if args.variant == "all":
-        variants = ["plain", "current", "ribs", "belt", "outer-belt"]
-    elif args.variant == "both":
-        variants = ["plain", "current"]
-    else:
-        variants = [args.variant]
+    variants = ["plain", "current"] if args.variant == "both" else [args.variant]
     support_cases = ["open", "lid"] if args.support == "both" else [args.support]
 
     results: list[BulgeResult] = []

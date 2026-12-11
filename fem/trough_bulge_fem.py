@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.cad_params import VERSION, cad_float, cad_tuple_floats
+from scripts.cad_params import VERSION, cad_float, cad_tuple_floats, load_profile_params
 
 try:
     import gmsh
@@ -74,8 +74,32 @@ class TroughGeometry:
     tie_width_y: float = cad_float("anti_bulge_tie_width_y")
     tie_height_z: float = cad_float("anti_bulge_tie_height_z")
     tie_lid_gap: float = cad_float("anti_bulge_tie_lid_gap")
+    tie_gusset: float = 0.0
     tie_y_offsets: tuple[float, ...] = cad_tuple_floats("anti_bulge_tie_y_offsets")
     mesh_size: float = 1.45
+
+    @classmethod
+    def from_profile(cls, profile: str, mesh_size: float) -> "TroughGeometry":
+        p = load_profile_params(profile)
+        raw_offsets = p["anti_bulge_tie_y_offsets"]
+        assert isinstance(raw_offsets, tuple)
+        return cls(
+            version=str(p["VERSION"]),
+            size_x=float(p["size_x"]),
+            size_y=float(p["size_y"]),
+            size_z=float(p["size_z"]),
+            wall=float(p["wall"]),
+            floor=float(p["floor"]),
+            shelf_w=float(p["shelf_w"]),
+            rabbet_depth=float(p["rabbet_depth"]),
+            lid_thk=float(p["lid_thk"]),
+            tie_width_y=float(p["anti_bulge_tie_width_y"]),
+            tie_height_z=float(p["anti_bulge_tie_height_z"]),
+            tie_lid_gap=float(p["anti_bulge_tie_lid_gap"]),
+            tie_gusset=float(p.get("anti_bulge_tie_gusset", 0.0)),
+            tie_y_offsets=tuple(float(v) for v in raw_offsets),
+            mesh_size=mesh_size,
+        )
 
     @property
     def cavity_x(self) -> float:
@@ -116,10 +140,24 @@ class TroughGeometry:
 
 @dataclass(frozen=True)
 class Pa12Material:
+    name: str = "PA12"
     modulus_nominal: float = cad_float("snap_modulus")
     poisson: float = 0.40
     yield_strain_low: float = cad_float("pa12_yield_lo")
     yield_strain_high: float = cad_float("pa12_yield_hi")
+
+    @classmethod
+    def from_profile(cls, profile: str) -> "Pa12Material":
+        p = load_profile_params(profile)
+        if profile == "eco":
+            return cls(
+                name="PLA / PLA+",
+                modulus_nominal=float(p["snap_modulus"]),
+                poisson=0.36,
+                yield_strain_low=float(p["pla_layer_strain_lo"]) * 3.0,
+                yield_strain_high=float(p["pla_layer_strain_hi"]) * 3.0,
+            )
+        return cls()
 
 
 @dataclass(frozen=True)
@@ -151,6 +189,12 @@ class BulgeResult:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Linear-elastic FEM check for trough side-wall bulging."
+    )
+    parser.add_argument(
+        "--profile",
+        choices=("mjf", "eco"),
+        default="mjf",
+        help="CAD/material profile to solve (default: %(default)s).",
     )
     parser.add_argument(
         "--pressure-kpa",
@@ -345,6 +389,20 @@ def build_trough_mesh(
                         geom.tie_height_z,
                     )
                 )
+                if geom.tie_gusset > 0.0:
+                    g = geom.tie_gusset
+                    for x0 in (-geom.cavity_x / 2.0, geom.cavity_x / 2.0 - g):
+                        volumes.append(
+                            add_box(
+                                occ,
+                                x0,
+                                y - geom.tie_width_y / 2.0,
+                                geom.tie_z0 - 0.5 * g,
+                                g,
+                                geom.tie_width_y,
+                                0.5 * g,
+                            )
+                        )
 
         fused, _ = occ.fuse([volumes[0]], volumes[1:])
         occ.synchronize()
@@ -843,12 +901,19 @@ def solve_variant(
     ]
 
 
-def print_report(results: list[BulgeResult], geom: TroughGeometry) -> None:
+def print_report(
+    results: list[BulgeResult],
+    geom: TroughGeometry,
+    material: Pa12Material,
+) -> None:
     print("Trough wall bulge FEM")
     print(f"Version:                   {geom.version}")
     print("Model scope:               simplified solid trough shell, linear elastic")
     print("Load assumption:           uniform side pressure on both long walls")
-    print("Material:                  PA12, E=2150 MPa, nu=0.40")
+    print(
+        f"Material:                  {material.name}, "
+        f"E={material.modulus_nominal:.0f} MPa, nu={material.poisson:.2f}"
+    )
     print(
         "Body / cavity:             "
         f"{geom.size_x:.1f}×{geom.size_y:.1f}×{geom.size_z:.1f} mm / "
@@ -920,8 +985,8 @@ def json_ready(results: list[BulgeResult]) -> list[dict[str, object]]:
 
 def main() -> int:
     args = build_parser().parse_args()
-    geom = TroughGeometry(mesh_size=args.mesh_size)
-    material = Pa12Material()
+    geom = TroughGeometry.from_profile(args.profile, mesh_size=args.mesh_size)
+    material = Pa12Material.from_profile(args.profile)
 
     variants = ["plain", "current"] if args.variant == "both" else [args.variant]
     support_cases = ["open", "lid"] if args.support == "both" else [args.support]
@@ -940,7 +1005,7 @@ def main() -> int:
             )
         )
 
-    print_report(results, geom)
+    print_report(results, geom, material)
 
     if args.json is not None:
         args.json.parent.mkdir(parents=True, exist_ok=True)

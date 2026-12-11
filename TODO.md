@@ -27,11 +27,23 @@
 - [ ] Druckorientierung mit dem Dienstleister festlegen (Snap-Arm-Biegerichtung parallel zur Schichtebene, Flansch möglichst plan).
 - [ ] Lüfterdaten der Wohnungsabsaugungen (Modell, Volumenstrom, Statikdruck) erfassen, um `size_z` bei Bedarf feinzujustieren.
 
+### FDM-Eco-Probedruck (`v1.1.6-eco`, PLA / PLA+)
+
+- [ ] Ersten PLA/PLA+-Probedruck (`output/eco/STL/trough.stl` + `lid_print_ready.stl`, `0.40-mm`-Düse, `0.20-mm`-Layer, 4 Wandlinien, keine Supports) slicen und drucken: Ziehen die `51.6-mm`-Querbrücken über den 45°-Knotenblechen sauber durch und ist die 45°-Hakentasche gratfrei?
+- [ ] Passung und Verriegelung am PLA-Druckteil testen: Sitzt der Deckel mit `0.25 mm` Spiel spielfrei-leichtgängig, rasten die `15.5-mm`-Schnapper hörbar ein und lassen sie sich einhändig (~`4–5 N`) ohne Layer-Risse an der Wurzel wiederholt öffnen?
+
 ## In Arbeit
 
 _(leer)_
 
 ## Erledigt
+
+- [x] FDM-Eco-Variante für PLA / PLA+ erstellt und FEM-validiert, `v1.1.6-eco` (2026-12-11):
+      - neues CAD-Script `carbon_filter_fdm_eco.py` (`./run cad-eco`) mit Export nach `output/eco/STEP/` und `output/eco/STL/` (`trough.stl`, `lid.stl`, `lid_print_ready.stl`) sowie Blender/Cycles-Render `docs/assets/charcoal_filter_v1_1_6_eco_render.png`
+      - Wandstärke auf `1.68 mm` (`4 × 0.42 mm` Perimeter) und Boden/Deckel auf `1.60 mm` (`8 × 0.20 mm` Layer) verschlankt: Gesamtvolumen sinkt um **29.6 %** (`41.65 → 29.33 cm³`, ~`36.4 g` PLA), Kohlebett wächst auf `30.8 mm` (~`78 g`)
+      - `7 × 2 = 14` gerundete Langschlitze (`6.86 × 41.16 mm`, `69.7 %` Offenfläche, **61 % weniger Retractions** als 36 Hex-Löcher)
+      - durchgehend supportfreie `≤ 45°`-Geometrie: zweistufige 45°-Hakentasche, 45°-Griffaussparung, `5 × 5 mm` 45°-Knotenbleche an den drei Querbars, `22.6°`-Auslöserampe am kopfüber gedruckten Deckel
+      - PLA-Schnapper (`15.5 mm` lang, `1.26 mm` = 3 Perimeter, `0.75 mm` Überstand + `0.25 mm` Spiel): 3D-FEM ergibt **`1.13 %`** maximale Hauptdehnung und **`~4.4 N`** Gesamt-Hebekraft; Bulge-FEM bei `5 kPa` **`0.022 mm`**; Voll-STL-Montagecheck kollisionsfrei (`0` harte Penetrationspunkte)
 
 - [x] Repository- und Dokumentationsbereinigung (2026-12-11):
       - `scripts/cad_params.py` als zentralen AST-Loader für `VERSION`, Geometrie- und PA12-Materialwerte eingeführt; alle `fem/*.py`- und `scripts/*.py`-Module angebunden

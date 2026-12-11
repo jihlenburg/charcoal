@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.cad_params import VERSION_SLUG
+from scripts.cad_params import VERSION_SLUG, load_profile_params, version_slug
 
 DEFAULT_TROUGH = ROOT / "output/STL/trough.stl"
 DEFAULT_LID = ROOT / "output/STL/lid.stl"
@@ -63,15 +63,44 @@ def find_blender() -> str | None:
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument(
+        "--profile",
+        choices=("mjf", "eco"),
+        default="mjf",
+        help="CAD variant to render (default: mjf).",
+    )
+    parser.add_argument(
+        "--mode",
+        choices=("exploded", "printbed"),
+        default="exploded",
+        help="exploded = assembly view; printbed = side-by-side FDM build-plate layout.",
+    )
+    parser.add_argument(
         "--backend",
         choices=("auto", "blender", "vtk"),
         default="auto",
         help="Rendering backend. auto prefers Blender/Cycles and falls back to VTK.",
     )
-    parser.add_argument("--trough", default=str(DEFAULT_TROUGH))
-    parser.add_argument("--lid", default=str(DEFAULT_LID))
-    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
-    return parser.parse_args(argv)
+    parser.add_argument("--trough", default=None)
+    parser.add_argument("--lid", default=None)
+    parser.add_argument("--output", default=None)
+    args = parser.parse_args(argv)
+    if args.profile == "eco":
+        eco_slug = version_slug(str(load_profile_params("eco")["VERSION"]))
+        args.trough = args.trough or str(ROOT / "output/eco/STL/trough.stl")
+        default_lid = "lid_print_ready.stl" if args.mode == "printbed" else "lid.stl"
+        args.lid = args.lid or str(ROOT / f"output/eco/STL/{default_lid}")
+        suffix = "printbed" if args.mode == "printbed" else "render"
+        args.output = args.output or str(ROOT / f"docs/assets/charcoal_filter_v{eco_slug}_{suffix}.png")
+    else:
+        args.trough = args.trough or str(DEFAULT_TROUGH)
+        args.lid = args.lid or str(DEFAULT_LID)
+        suffix = "printbed" if args.mode == "printbed" else "render"
+        args.output = args.output or (
+            str(ROOT / f"docs/assets/charcoal_filter_v{VERSION_SLUG}_{suffix}.png")
+            if args.mode == "printbed"
+            else str(DEFAULT_OUTPUT)
+        )
+    return args
 
 
 def blender_args() -> list[str]:
@@ -87,6 +116,10 @@ def run_blender_subprocess(args: argparse.Namespace, blender: str) -> int:
         "--python",
         str(Path(__file__).resolve()),
         "--",
+        "--profile",
+        args.profile,
+        "--mode",
+        args.mode,
         "--backend",
         "blender",
         "--trough",
@@ -199,14 +232,35 @@ def render_with_blender(args: argparse.Namespace) -> None:
             links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
         return mat
 
-    mat_trough = pa12_material("HP MJF PA12 natural grey trough", (0.50, 0.51, 0.50, 1.0))
-    mat_lid = pa12_material("blue dyed PA12 lid", (0.04, 0.34, 0.86, 1.0))
+    lid_rgba = (0.06, 0.58, 0.42, 1.0) if args.profile == "eco" else (0.04, 0.34, 0.86, 1.0)
+    mat_trough = pa12_material("Trough material", (0.50, 0.51, 0.50, 1.0))
+    mat_lid = pa12_material("Lid material", lid_rgba)
 
     trough = import_stl(trough_path, "Trough")
     lid = import_stl(lid_path, "Lid")
     trough.data.materials.append(mat_trough)
     lid.data.materials.append(mat_lid)
-    lid.location.z += LID_EXPLODE_Z_MM
+    scene_objs = [trough, lid]
+
+    if args.mode == "printbed":
+        trough.location.x -= 38.0
+        lid.location.x += 38.0
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, -0.8))
+        plate = bpy.context.object
+        plate.name = "PEI Build Plate (180x180 mm)"
+        plate.scale = (180.0, 180.0, 1.6)
+        bpy.context.view_layer.objects.active = plate
+        plate.select_set(True)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        plate.select_set(False)
+        mat_plate = pa12_material("Textured PEI Plate", (0.14, 0.15, 0.17, 1.0))
+        plate.data.materials.append(mat_plate)
+        bev = plate.modifiers.new("plate_bevel", "BEVEL")
+        bev.width = 0.5
+        bev.segments = 3
+        scene_objs.append(plate)
+    else:
+        lid.location.z += LID_EXPLODE_Z_MM
 
     for obj in (trough, lid):
         bpy.context.view_layer.objects.active = obj
@@ -225,11 +279,14 @@ def render_with_blender(args: argparse.Namespace) -> None:
 
     bpy.context.view_layer.update()
     points = []
-    for obj in (trough, lid):
+    for obj in scene_objs:
         points.extend([obj.matrix_world @ Vector(corner) for corner in obj.bound_box])
     mins = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
     maxs = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     center = (mins + maxs) * 0.5
+
+    cam_loc = (210, -240, 195) if args.mode == "printbed" else (190, -252, 172)
+    cam_lens = 48 if args.mode == "printbed" else 56
 
     bpy.ops.object.light_add(type="AREA", location=(-70, -85, 130))
     key = bpy.context.object
@@ -248,14 +305,14 @@ def render_with_blender(args: argparse.Namespace) -> None:
     sun.name = "soft direction sun"
     sun.data.energy = 0.3
 
-    bpy.ops.object.camera_add(location=(190, -252, 172))
+    bpy.ops.object.camera_add(location=cam_loc)
     camera = bpy.context.object
     camera.name = "README camera"
     target = center
     direction = target - camera.location
     camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     camera.data.type = "PERSP"
-    camera.data.lens = 56
+    camera.data.lens = cam_lens
     camera.data.sensor_width = 36
     camera.data.clip_end = 10000
     scene.camera = camera
@@ -292,9 +349,9 @@ def render_with_vtk(args: argparse.Namespace) -> None:
         return actor
 
     pa12_grey = (0.50, 0.51, 0.50)
-    pa12_blue = (0.04, 0.34, 0.86)
+    lid_rgb = (0.06, 0.58, 0.42) if args.profile == "eco" else (0.04, 0.34, 0.86)
     trough = read_actor(trough_path, pa12_grey)
-    lid = read_actor(lid_path, pa12_blue, LID_EXPLODE_Z_MM)
+    lid = read_actor(lid_path, lid_rgb, LID_EXPLODE_Z_MM)
 
     renderer = vtk.vtkRenderer()
     renderer.SetBackground(1.0, 1.0, 1.0)

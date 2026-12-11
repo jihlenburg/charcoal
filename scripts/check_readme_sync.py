@@ -27,7 +27,12 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.cad_params import CAD_SCRIPT as SCRIPT, load_cad_params, version_slug
+from scripts.cad_params import (
+    CAD_SCRIPT as SCRIPT,
+    ECO_CAD_SCRIPT as ECO_SCRIPT,
+    load_cad_params,
+    version_slug,
+)
 
 README = ROOT / "README.md"
 
@@ -164,6 +169,34 @@ CHECKS: list[Check] = [
     Check("version_depth", lit(r"<V> mm tiefe Vertiefung"), "version engraving depth"),
 ]
 
+ECO_CHECKS: list[Check] = [
+    Check("VERSION", lit(r"\*\*Eco-Version: <V>\*\*"), "README eco version header"),
+    Check(
+        "VERSION",
+        lambda v: rf"v{version_underscored(v)}_render",
+        "rendered eco image filename",
+    ),
+    Check(
+        "VERSION",
+        lambda v: rf"v{version_underscored(v)}_printbed",
+        "rendered eco printbed image filename",
+    ),
+    Check(
+        "VERSION",
+        lambda v: rf"v{version_underscored(v)}\.svg",
+        "eco assembly SVG filename",
+    ),
+    Check("wall", lit(r"Eco-Wand <V> mm"), "eco wall thickness"),
+    Check("floor", lit(r"Eco-Boden <V> mm"), "eco floor thickness"),
+    Check("lid_thk", lit(r"Eco-Deckel <V> mm"), "eco lid thickness"),
+    Check("fit_clear", lit(r"Eco-Passungsspiel <V> mm pro Seite"), "eco fit clearance"),
+    Check("slot_cols", lit(r"<V> × 2 = 14 Langschlitze"), "eco slot columns"),
+    Check("slot_rows", lit(r"7 × <V> = 14 Langschlitze"), "eco slot rows"),
+    Check("hook_length", lit(r"Eco-Schnapper <V> mm lang"), "eco snap arm length"),
+    Check("hook_arm", lit(r"<V> mm Arm \(3 Perimeter\)"), "eco snap arm thickness"),
+    Check("hook_protr", lit(r"<V> mm Nase"), "eco snap nose protrusion"),
+]
+
 
 def render_offsets(offsets: tuple) -> str:
     """(-36.0, 0.0, 36.0) → '-36, 0, +36'."""
@@ -234,6 +267,26 @@ def main() -> int:
             passes += 1
         else:
             failures.append(f"  ✗ {label}\n      pattern: {pattern}")
+
+    if ECO_SCRIPT.exists():
+        print(f"\nChecking {ECO_SCRIPT.name} ↔ {README.name}\n")
+        eco_params = load_cad_params(ECO_SCRIPT)
+        for check in ECO_CHECKS:
+            if check.name not in eco_params:
+                failures.append(
+                    f"  ✗ [eco] {check.name}: not found as a top-level constant in {ECO_SCRIPT.name}"
+                )
+                continue
+            value = eco_params[check.name]
+            pattern = check.build_pattern(value)
+            if re.search(pattern, readme):
+                print(f"  ✓ [eco] {check.name} = {fmt_num(value)}  ({check.description})")
+                passes += 1
+            else:
+                failures.append(
+                    f"  ✗ [eco] {check.name} = {fmt_num(value)}  ({check.description})\n"
+                    f"      pattern: {pattern}"
+                )
 
     print()
     if failures:

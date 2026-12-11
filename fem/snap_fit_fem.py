@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.cad_params import VERSION, cad_float
+from scripts.cad_params import VERSION, cad_float, load_profile_params
 
 try:
     import gmsh
@@ -83,16 +83,52 @@ class SnapGeometry:
     def catch_z_max(self) -> float:
         return -self.hook_length + self.hook_lead + self.hook_hold
 
+    @classmethod
+    def from_profile(cls, profile: str, mesh_size: float) -> "SnapGeometry":
+        p = load_profile_params(profile)
+        return cls(
+            version=str(p["VERSION"]),
+            hook_width=float(p["hook_width"]),
+            hook_arm=float(p["hook_arm"]),
+            hook_length=float(p["hook_length"]),
+            hook_protr=float(p["hook_protr"]),
+            hook_lead=float(p["hook_lead"]),
+            hook_hold=float(p["hook_hold"]),
+            hook_release=float(p["hook_release"]),
+            fit_clear=float(p["fit_clear"]),
+            mesh_size=mesh_size,
+        )
+
 
 @dataclass(frozen=True)
-class Pa12Material:
+class SnapMaterial:
+    name: str = "PA12"
     modulus_nominal: float = cad_float("snap_modulus")
     modulus_low: float = cad_float("snap_modulus_lo")
     modulus_high: float = cad_float("snap_modulus_hi")
     poisson: float = 0.40
-    yield_strain_low: float = cad_float("pa12_yield_lo")
-    yield_strain_high: float = cad_float("pa12_yield_hi")
+    proxy_strain_low: float = cad_float("pa12_yield_lo") / 3.0
+    proxy_strain_high: float = cad_float("pa12_yield_hi") / 3.0
     release_mu: float = cad_float("release_mu")
+
+    @classmethod
+    def from_profile(cls, profile: str) -> "SnapMaterial":
+        p = load_profile_params(profile)
+        if profile == "eco":
+            return cls(
+                name="PLA / PLA+ (Z-layer)",
+                modulus_nominal=float(p["snap_modulus"]),
+                modulus_low=float(p["snap_modulus_lo"]),
+                modulus_high=float(p["snap_modulus_hi"]),
+                poisson=0.36,
+                proxy_strain_low=float(p["pla_layer_strain_lo"]),
+                proxy_strain_high=float(p["pla_layer_strain_hi"]),
+                release_mu=float(p["release_mu"]),
+            )
+        return cls()
+
+
+Pa12Material = SnapMaterial
 
 
 @dataclass(frozen=True)
@@ -125,7 +161,13 @@ class FemResult:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description=f"Local FEM for the v{VERSION} PA12 snap tab."
+        description="Local FEM for the active snap tab (MJF PA12 or FDM PLA eco)."
+    )
+    parser.add_argument(
+        "--profile",
+        choices=("mjf", "eco"),
+        default="mjf",
+        help="CAD/material profile to analyze (default: %(default)s).",
     )
     parser.add_argument(
         "--mesh-size",
@@ -319,12 +361,13 @@ def assess_repeatability(
     max_principal_strain: float,
     proxy_low: float,
     proxy_high: float,
+    label: str = "HP proxy band",
 ) -> str:
     if max_principal_strain <= proxy_low:
-        return "inside conservative HP proxy band"
+        return f"inside conservative {label}"
     if max_principal_strain <= proxy_high:
-        return "inside HP proxy band, but only with modest reserve"
-    return "outside HP proxy band"
+        return f"inside {label}, but only with modest reserve"
+    return f"outside {label}"
 
 
 def analyze(
@@ -384,8 +427,8 @@ def analyze(
     total_lift_low = 2.0 * stiffness_low * geom.hook_protr * lift_factor
     total_lift_high = 2.0 * stiffness_high * geom.hook_protr * lift_factor
 
-    proxy_low = material.yield_strain_low / 3.0
-    proxy_high = material.yield_strain_high / 3.0
+    proxy_low = material.proxy_strain_low
+    proxy_high = material.proxy_strain_high
 
     if vtk_path is not None:
         write_vtk(
@@ -397,6 +440,11 @@ def analyze(
             von_mises,
         )
 
+    band_label = (
+        "PLA Z-layer strain band"
+        if material.name.startswith("PLA")
+        else "HP proxy band"
+    )
     return FemResult(
         version=geom.version,
         mesh_size=geom.mesh_size,
@@ -425,6 +473,7 @@ def analyze(
             float(max_principal.max()),
             proxy_low,
             proxy_high,
+            label=band_label,
         ),
     )
 
@@ -471,9 +520,14 @@ def print_report(result: FemResult) -> None:
         "Max von-Mises strain:      "
         f"{result.max_von_mises_strain * 100:.2f} %"
     )
+    proxy_title = (
+        "PLA Z-layer strain target: "
+        if "eco" in result.version
+        else "PA12 1/3-yield proxy:      "
+    )
     print(
-        "PA12 1/3-yield proxy:      "
-        f"<{result.pa12_proxy_target_low * 100:.2f} … "
+        proxy_title
+        + f"<{result.pa12_proxy_target_low * 100:.2f} … "
         f"{result.pa12_proxy_target_high * 100:.2f} %"
     )
     print(f"Tool-free opening:         {result.assessment_tool_free}")
@@ -499,8 +553,8 @@ def json_ready_dict(result: FemResult) -> dict[str, object]:
 
 def main() -> int:
     args = build_parser().parse_args()
-    geom = SnapGeometry(mesh_size=args.mesh_size)
-    material = Pa12Material()
+    geom = SnapGeometry.from_profile(args.profile, mesh_size=args.mesh_size)
+    material = SnapMaterial.from_profile(args.profile)
 
     result = analyze(geom, material, args.vtk)
     print_report(result)

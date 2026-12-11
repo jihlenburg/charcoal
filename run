@@ -12,13 +12,15 @@ Usage: ./run [--with-heal] <command> [args...]
 
 Commands:
   setup              Create/update .venv and exit
-  cad                Run carbon_filter_build123d.py
+  cad                Run carbon_filter_build123d.py (MJF PA12 reference)
+  cad-eco            Run carbon_filter_fdm_eco.py (FDM PLA/PLA+ eco variant)
   fem-snap           Run fem/snap_fit_fem.py
   fem-hook           Run fem/hook_hold_fem.py
   fem-bulge          Run fem/trough_bulge_fem.py
   fem-assembly       Run fem/lid_trough_assembly.py
-  fem-all            Run all FEM checks, write current JSONs, and diff baselines
-  fem-diff           Compare current FEM JSONs against baselines
+  fem-all            Run all MJF FEM checks, write current JSONs, and diff baselines
+  fem-eco            Run PLA snap FEM, bulge FEM, and assembly check for eco variant
+  fem-diff           Compare current MJF FEM JSONs against baselines
                      (--update-baseline accepts current as new reference)
   drawings           Run fem/assembly_sequence_svg.py
   render-readme      Render docs/assets/charcoal_filter_v<VERSION>_render.png
@@ -161,6 +163,14 @@ case "$cmd" in
         ;;
     cad)
         exec "$VENV_PY" "$ROOT/carbon_filter_build123d.py" "$@"
+        ;;
+    cad-eco)
+        exec "$VENV_PY" "$ROOT/carbon_filter_fdm_eco.py" "$@"
+        ;;
+    fem-eco)
+        "$VENV_PY" "$ROOT/fem/snap_fit_fem.py" --profile eco
+        "$VENV_PY" "$ROOT/fem/trough_bulge_fem.py" --profile eco
+        exec "$VENV_PY" "$ROOT/fem/lid_trough_assembly.py" --profile eco "$@"
         ;;
     fem-snap)
         exec "$VENV_PY" "$ROOT/fem/snap_fit_fem.py" "$@"

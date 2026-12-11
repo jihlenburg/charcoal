@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.cad_params import VERSION, cad_float
+from scripts.cad_params import VERSION, cad_float, load_profile_params
 
 
 @dataclass(frozen=True)
@@ -153,6 +153,41 @@ class Geometry:
     def slot_z_max(self) -> float:
         return self.catch_center_z + self.slot_h / 2.0
 
+    @classmethod
+    def from_profile(cls, profile: str = "mjf") -> "Geometry":
+        if profile == "mjf":
+            return cls()
+        p = load_profile_params(profile)
+        return cls(
+            version=str(p["VERSION"]),
+            size_x=float(p["size_x"]),
+            size_y=float(p["size_y"]),
+            size_z=float(p["size_z"]),
+            wall=float(p["wall"]),
+            floor=float(p["floor"]),
+            shelf_w=float(p["shelf_w"]),
+            fit_clear=float(p["fit_clear"]),
+            lid_thk=float(p["lid_thk"]),
+            hook_rail_capture=float(p["hook_rail_capture"]),
+            hook_rail_depth=float(p["hook_rail_depth"]),
+            hook_nose_outboard=float(p["hook_nose_outboard"]),
+            hook_rail_drop=float(p["hook_rail_drop"]),
+            hook_rail_nose_height=float(p["hook_rail_nose_height"]),
+            hook_tip_cham=float(p.get("hook_tip_cham", 0.0)),
+            hook_slot_depth=float(p["hook_slot_depth"]),
+            hook_slot_lead_depth=float(p.get("hook_slot_lead_depth", 0.0)),
+            hook_slot_floor_clearance=float(p["hook_slot_floor_clearance"]),
+            hook_slot_roof_clearance=float(p["hook_slot_roof_clearance"]),
+            hook_arm=float(p["hook_arm"]),
+            hook_length=float(p["hook_length"]),
+            hook_protr=float(p["hook_protr"]),
+            hook_lead=float(p["hook_lead"]),
+            hook_hold=float(p["hook_hold"]),
+            hook_release=float(p["hook_release"]),
+            slot_h=float(p["slot_h"]),
+            retainer_y_offset=float(p["retainer_y_offset"]),
+        )
+
 
 @dataclass(frozen=True)
 class PoseCheck:
@@ -196,16 +231,22 @@ def parse_args() -> argparse.Namespace:
         description="Rigid assembly-contact check for lid vs. trough."
     )
     parser.add_argument(
+        "--profile",
+        choices=("mjf", "eco"),
+        default="mjf",
+        help="CAD profile (mjf uses output/STL/*, eco uses output/eco/STL/*).",
+    )
+    parser.add_argument(
         "--lid",
         type=Path,
-        default=ROOT / "output/STL/lid.stl",
-        help="Path to lid STL.",
+        default=None,
+        help="Path to lid STL (defaults to profile STL).",
     )
     parser.add_argument(
         "--trough",
         type=Path,
-        default=ROOT / "output/STL/trough.stl",
-        help="Path to trough STL.",
+        default=None,
+        help="Path to trough STL (defaults to profile STL).",
     )
     parser.add_argument(
         "--json",
@@ -266,16 +307,17 @@ def transformed_mesh(
 
 def select_critical_points(
     lid_mesh: trimesh.Trimesh,
+    geom: Geometry,
     limit: int = 180,
 ) -> np.ndarray:
     verts = lid_mesh.vertices
     perimeter_or_feature = (
         (np.abs(verts[:, 0]) > 24.0)
         | (np.abs(verts[:, 1]) > 38.0)
-        | (verts[:, 2] < 38.0)
+        | (verts[:, 2] < geom.arm_top_z + 0.5)
         | (
             (verts[:, 0] > 26.5)
-            & (np.abs(np.abs(verts[:, 1]) - 18.0) < 5.0)
+            & (np.abs(np.abs(verts[:, 1]) - geom.retainer_y_offset) < 5.0)
         )
         | ((verts[:, 0] < -27.0) & (np.abs(verts[:, 1]) < 18.5))
     )
@@ -450,7 +492,7 @@ def analyze(
     geom: Geometry,
     penetration_tol_mm: float,
 ) -> AssemblyResult:
-    critical = select_critical_points(lid_mesh)
+    critical = select_critical_points(lid_mesh, geom)
     snap_points = active_snap_mask(critical, geom)
     best_pose = search_best_pose(
         trough_mesh,
@@ -579,10 +621,13 @@ def json_ready(result: AssemblyResult) -> dict[str, object]:
 
 def main() -> int:
     args = parse_args()
+    default_stl_dir = ROOT / ("output/eco/STL" if args.profile == "eco" else "output/STL")
+    lid_path = args.lid if args.lid is not None else default_stl_dir / "lid.stl"
+    trough_path = args.trough if args.trough is not None else default_stl_dir / "trough.stl"
     print("Loading lid/trough meshes...", flush=True)
-    lid_mesh = trimesh.load_mesh(args.lid, force="mesh")
-    trough_mesh = trimesh.load_mesh(args.trough, force="mesh")
-    geom = Geometry()
+    lid_mesh = trimesh.load_mesh(lid_path, force="mesh")
+    trough_mesh = trimesh.load_mesh(trough_path, force="mesh")
+    geom = Geometry.from_profile(args.profile)
     print("Running signed-distance assembly contact search...", flush=True)
     result = analyze(
         lid_mesh=lid_mesh,

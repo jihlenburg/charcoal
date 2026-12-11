@@ -16,10 +16,10 @@ the CERN Open Hardware Licence Version 2 - Strongly Reciprocal
 
 This includes:
 
-- `carbon_filter_build123d.py` as the parametric CAD source for the physical
-  filter cassette
-- generated CAD/print assets under `output/STEP/`, `output/STL/`, and
-  `output/assembly/`
+- `carbon_filter_build123d.py` and `carbon_filter_fdm_eco.py` as the
+  parametric CAD sources for the physical filter cassette variants
+- generated CAD/print assets under `output/STEP/`, `output/STL/`,
+  `output/eco/STEP/`, `output/eco/STL/`, and `output/assembly/`
 - generated engineering validation artifacts and renders under `output/FEM/`
   and `docs/assets/`
 - design documentation in `README.md`, `TODO.md`, and `LOGBOOK.md`
@@ -37,10 +37,12 @@ This includes:
 - `run`
 - `fem/*.py`
 - `scripts/*.py`
-- software portions of `carbon_filter_build123d.py`
+- software portions of `carbon_filter_build123d.py` and
+  `carbon_filter_fdm_eco.py`
 
-To the extent `carbon_filter_build123d.py` is treated as software rather than
-hardware design source, it is additionally licensed under `AGPL-3.0-or-later`.
+To the extent `carbon_filter_build123d.py` and `carbon_filter_fdm_eco.py` are
+treated as software rather than hardware design sources, they are additionally
+licensed under `AGPL-3.0-or-later`.
 
 See `LICENSES/AGPL-3.0-or-later.txt` for the full license text.
 

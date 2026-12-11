@@ -16,6 +16,11 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 CAD_SCRIPT = ROOT / "carbon_filter_build123d.py"
+ECO_CAD_SCRIPT = ROOT / "carbon_filter_fdm_eco.py"
+PROFILE_SCRIPTS: dict[str, Path] = {
+    "mjf": CAD_SCRIPT,
+    "eco": ECO_CAD_SCRIPT,
+}
 
 
 def _eval_expr(node: ast.AST, env: dict[str, Any]) -> Any:
@@ -74,8 +79,14 @@ def load_cad_params(path: Path = CAD_SCRIPT) -> dict[str, Any]:
 
 
 def version_slug(version: str) -> str:
-    """Convert semantic version '1.1.6' to filename slug '1_1_6'."""
-    return version.replace(".", "_")
+    """Convert semantic version '1.1.6' or '1.1.6-eco' to filename slug."""
+    return version.replace(".", "_").replace("-", "_")
+
+
+def load_profile_params(profile: str = "mjf") -> dict[str, Any]:
+    if profile not in PROFILE_SCRIPTS:
+        raise ValueError(f"Unknown CAD profile {profile!r}; expected one of {tuple(PROFILE_SCRIPTS)}")
+    return load_cad_params(PROFILE_SCRIPTS[profile])
 
 
 CAD_PARAMS: dict[str, Any] = load_cad_params()

@@ -43,7 +43,9 @@ Reine Tippfehler- oder Formatierungskorrekturen erhalten keinen eigenen Logbuche
 ## Repo-Konventionen
 
 - **CAD-Toolchain**: `build123d` + `ocp-vscode` über `./run`. Kein FreeCAD.
-- **Single Source of Truth**: `VERSION`, Geometrie- und PA12-Materialwerte werden ausschließlich in `carbon_filter_build123d.py` gepflegt und von `fem/*.py` sowie `scripts/*.py` über `scripts/cad_params.py` (AST-Parser) eingelesen. Keine erneute Duplikation als hartkodierte Zahlen in Hilfsscripten.
-- **Druckerziel**: HP Multi Jet Fusion in **PA12** (`HP 3D HR PA 12 enabled by Evonik` oder vergleichbar; PA11 als duktilere Alternative).
+- **Single Source of Truth**: `VERSION`, Geometrie- und Materialwerte werden ausschließlich in `carbon_filter_build123d.py` (MJF-PA12-Profil `mjf`) bzw. `carbon_filter_fdm_eco.py` (FDM-PLA-Profil `eco`) gepflegt und von `fem/*.py` sowie `scripts/*.py` über `scripts/cad_params.py` (AST-Parser) eingelesen. Keine erneute Duplikation als hartkodierte Zahlen in Hilfsscripten.
+- **Druckerziele**:
+  - Referenz (`carbon_filter_build123d.py`): HP Multi Jet Fusion in **PA12** (`HP 3D HR PA 12 enabled by Evonik` oder vergleichbar; PA11 als duktilere Alternative).
+  - Eco-Variante (`carbon_filter_fdm_eco.py`): Heim-FDM in **PLA / PLA+** (`0.40 mm` Düse, `0.20 mm` Schichthöhe, 100 % supportfrei).
 - **Sprache**: Projektdokumentation (`README.md`, `TODO.md`, `LOGBOOK.md`, `CLAUDE.md`) auf Deutsch mit einheitlicher `ß`-Schreibweise; Code und Script-Kommentare auf Englisch.
 - **Git**: Keine automatischen Commits oder Pushes ohne ausdrückliche Aufforderung.

@@ -4,11 +4,13 @@
 
 Parametrische zweiteilige Filterkassette (Grundkörper mit integriertem Bodenflansch und abnehmbarer Deckel) für die Wohnungslüftung mit Aktivkohlegranulat. Ausgelegt für HP Multi Jet Fusion in **PA12** (`HP 3D HR PA 12 enabled by Evonik` oder vergleichbar); **PA11** bleibt als duktilere Alternative ohne Geometrieänderung nutzbar.
 
-- CAD-Quelle: [`carbon_filter_build123d.py`](./carbon_filter_build123d.py) (`build123d` + `ocp-vscode`)
 - Design- und Entscheidungshistorie: [`LOGBOOK.md`](./LOGBOOK.md)
 - Offene Prüfungen am Druckmuster: [`TODO.md`](./TODO.md)
 
-![Exploded render of the filter cassette](docs/assets/charcoal_filter_v1_1_6_render.png)
+| MJF-Serienreferenz (`1.1.6`, HP PA12) | FDM-Eco-Heimdruck (`1.1.6-eco`, PLA / PLA+) |
+|---|---|
+| ![Exploded render of the MJF filter cassette](docs/assets/charcoal_filter_v1_1_6_render.png) | ![Exploded render of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_6_eco_render.png) |
+| Quelle: [`carbon_filter_build123d.py`](./carbon_filter_build123d.py)<br>3D-Vorschau auf GitHub: [`trough.stl`](./output/STL/trough.stl) · [`lid.stl`](./output/STL/lid.stl) | Quelle: [`carbon_filter_fdm_eco.py`](./carbon_filter_fdm_eco.py) (100 % supportfrei, −29.6 % Volumen)<br>3D-Vorschau auf GitHub: [`trough.stl`](./output/eco/STL/trough.stl) · [`lid_print_ready.stl`](./output/eco/STL/lid_print_ready.stl) |
 
 ## Funktionsprinzip und Einbau
 
@@ -126,7 +128,11 @@ Vergleicht ein vereinfachtes lineares PA12-Schalenmodell des offenen Trogs unter
 - Mit 3 Querbars (`current`): **0.023 mm** maximale Ausbuchtung (`217.8 kPa` für 1.0 mm Ausbuchtung)
 - Maximale Hauptdehnung: ~0.06 %, weit unterhalb des PA12-`1/3`-Proxybands
 
-Die zugehörigen Wand-Heatmaps sind unter `output/FEM/plots/` abgelegt.
+Die zugehörigen Wand-Heatmaps sind unter `output/FEM/plots/` abgelegt:
+
+| Ohne Querstege (`plain`, max. `0.083 mm`) | Mit 3 Querbars (`current`, max. `0.023 mm`) |
+|---|---|
+| ![MJF trough bulge plain](output/FEM/plots/trough_bulge_plain_open.png) | ![MJF trough bulge current](output/FEM/plots/trough_bulge_current_open.png) |
 
 ### 4. Vollbaugruppen-Kontakt und Kippmontage (`fem/lid_trough_assembly.py`)
 
@@ -136,10 +142,11 @@ Prüft die exportierten Voll-STLs (`lid.stl` gegen `trough.stl`) als Starrkörpe
 - Vertikale Einfädelbahn in die Kipplage: kollisionsfrei
 - Schließrotation in die Endlage: **0 Punkte** harter Restpenetration außerhalb der Schnapper; die verbleibende Interferenz (`snap ~0.94 mm`) beschränkt sich auf das beabsichtigte elastische Einfedern der beiden `+X`-Rastnasen
 
-`fem/assembly_sequence_svg.py` visualisiert diesen Montageablauf in zwei Vektorblättern:
+`fem/assembly_sequence_svg.py` visualisiert diesen Montageablauf in zwei Vektorblättern (`output/assembly/lid_trough_assembly_sequence_v1_1_6.svg` und `output/assembly/lid_trough_snap_detail_v1_1_6.svg`):
 
-- `output/assembly/lid_trough_assembly_sequence_v1_1_6.svg` (3-Schritt-Sequenz: Einfädeln, Herunterrotieren, Einrasten)
-- `output/assembly/lid_trough_snap_detail_v1_1_6.svg` (Schnittdetail der elastischen Schnapper-Auslenkung)
+![MJF Montagefolge](output/assembly/lid_trough_assembly_sequence_v1_1_6.svg)
+
+![MJF Schnapper-Detail](output/assembly/lid_trough_snap_detail_v1_1_6.svg)
 
 ## MJF-Auslegung und Materialwahl
 
@@ -182,6 +189,47 @@ Konvexe Außenkanten erhalten Fasen (0.2–0.8 mm) oder Radien (1.0–2.0 mm) f�
 - **Kein Powder-Trap:** Kavität, Rabbet, deckungsgleiche Hex-Gitter in Boden und Deckel, Schnapper-Schlitze, Hakentasche, Zuglippen-Freistellung und die offenen Anti-Bauch-Querstege bilden nirgends geschlossene Hohlräume. Unversintertes Pulver rieselt frei aus.
 - **Empfohlene Baulage beim Dienstleister:** Biegerichtung der Snap-Arme möglichst **parallel zu den Pulverschichten** orientieren (Z-Baurichtung ist bei MJF ca. 5–10 % weniger dehnbar) und den Bodenflansch möglichst plan zur Bauebene ausrichten. Bei Zielkonflikt hat die Orientierung der Snap-Arme Vorrang.
 
+## FDM-Eco-Variante (PLA / PLA+)
+
+Für den kostengünstigen Heimdruck auf Standard-FDM-Druckern (`0.40 mm` Düse, `0.20 mm` Schichthöhe) steht mit [`carbon_filter_fdm_eco.py`](./carbon_filter_fdm_eco.py) (**Eco-Version: 1.1.6-eco**) eine eigenständige, **100 % supportfreie** Konstruktionsvariante bereit. Die Schacht-Anschlussmaße (`65 × 95 × 40 mm` Körper, `65 × 115 mm` Frontflansch) sind identisch zum MJF-Modell; Wandstärken, Lüftungsgitter, Überhänge und Schnapper-Kinematik sind gezielt auf PLA / PLA+ abgestimmt.
+
+| Explosionsansicht (`v1.1.6-eco`) | Druckbett-Layout auf `180 × 180 mm` PEI-Platte (komplett supportfrei) |
+|---|---|
+| ![Exploded render of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_6_eco_render.png) | ![Print-bed layout of the FDM Eco filter cassette](docs/assets/charcoal_filter_v1_1_6_eco_printbed.png) |
+| Einbaulage: [`trough.stl`](./output/eco/STL/trough.stl) + [`lid.stl`](./output/eco/STL/lid.stl) (auf GitHub direkt in 3D drehbar) | Druckfertig auf `Z = 0`: [`trough.stl`](./output/eco/STL/trough.stl) + [`lid_print_ready.stl`](./output/eco/STL/lid_print_ready.stl) (passt zusammen auf ein A1-mini-/Prusa-MINI-Bett) |
+
+### Vergleich MJF-Referenz vs. FDM-Eco
+
+| Merkmal | MJF-Referenz (`1.1.6`, PA12) | FDM-Eco (`1.1.6-eco`, PLA / PLA+) | Vorteil für FDM |
+|---|---|---|---|
+| Seitenwand / Boden / Deckel | `2.2 / 2.2 / 2.5 mm` | Eco-Wand 1.68 mm (4 × 0.42 mm), Eco-Boden 1.60 mm, Eco-Deckel 1.60 mm (8 × 0.20 mm) | Exaktes Perimeter-/Layerraster ohne Gap-Fill-Zickzack; Aktivkohlebett wächst auf **30.8 mm** (~78 g) |
+| Passungsspiel | `0.30 mm` pro Seite | Eco-Passungsspiel 0.25 mm pro Seite | Engerer Sitz bei typischer FDM-Maßhaltigkeit |
+| Lüftungsgitter | 36 Hex-Löcher pro Seite (~57 % offen) | 7 × 2 = 14 Langschlitze (`6.86 × 41.16 mm`, **69.7 %** offen) | **61 % weniger Retractions**, durchgehende 3-Perimeter-Stege (`1.26 mm`), schmalere Vlies-Spannweite |
+| Überhänge & Brücken | 90°-Hakenlippe, 60.6-mm-Freiluftstege | Zweistufige **45°-Hakentasche**, 45°-Griffaussparung, `5 × 5 mm` **45°-Knotenbleche** (`51.6 mm` freie PLA-Brücke) | Komplett ohne Stützstruktur druckbar (Trog stehend, Deckel kopfüber) |
+| Aktive Schnapper (`+X`) | `10.2 mm` lang, `1.0 mm` Arm, `1.1 mm` Nase | Eco-Schnapper 15.5 mm lang, 1.26 mm Arm (3 Perimeter), 0.75 mm Nase, `22.6°` Auslöserampe | 3D-FEM-Hauptdehnung sinkt von `3.43 %` auf **`1.13 %`** (schützt gegen Layer-Delamination in Z) |
+| Bauteilvolumen / Masse | `41.65 cm³` (`34.89 + 6.76 cm³`) | **`29.33 cm³`** (`25.87 + 3.46 cm³`, **−29.6 %**) | Nur **~36.4 g PLA** (< 0.80 € Filamentkosten), kurze Druckzeit |
+
+### FEM- und Montage-Validierung (`./run fem-eco`)
+
+- **PLA-Schnapper-FEM (`E = 3000 MPa`, Band `2600 … 3400 MPa`, `1.00 mm` Auslenkung):** laterale Steifigkeit `~4.37 N/mm`, Gesamt-Hebekraft zum einhändigen Öffnen **`~4.4 N`** (`3.8 … 5.0 N`), maximale Hauptdehnung **`1.13 %`** (von Mises `1.02 %`, innerhalb des PLA-Z-Layer-Zielbands `< 1.0 … 1.4 %`).
+- **Trogwand-Ausbeulung (`5 kPa` Schüttdruck):** durch das höhere PLA-E-Modul und die drei Querbars mit 45°-Knotenblechen sinkt die maximale Wandausbuchtung von `0.147 mm` (ohne Bars) auf **`0.022 mm`** (`222.6 kPa` für `1.0 mm` Ausbuchtung).
+- **Voll-STL-Kippmontage (`output/eco/STL/{lid,trough}.stl`):** eingehakte `-15°`-Kipplage (`dx = +0.40 mm`, `dz = +1.20 mm`), vertikale Einfädelbahn durch den `0.25-mm`-Einführkanal und Schließrotation sind **frei von harten Kollisionen** (`0` harte Penetrationspunkte; Schnapper-Einfederung `~0.84 mm`).
+- **Mesh-Qualität:** [`trough.stl`](./output/eco/STL/trough.stl), [`lid.stl`](./output/eco/STL/lid.stl) und das druckfertig auf `Z = 0` gedrehte [`lid_print_ready.stl`](./output/eco/STL/lid_print_ready.stl) unter `output/eco/STL/` sind wasserdicht mit `0` Randkanten und `0` Selbstdurchdringungen.
+
+![FDM-Eco Montagefolge mit 45-Grad-Hakentasche](output/eco/assembly/lid_trough_assembly_sequence_v1_1_6_eco.svg)
+
+![FDM-Eco PLA-Schnapper-Detail](output/eco/assembly/lid_trough_snap_detail_v1_1_6_eco.svg)
+
+| FDM-Eco ohne Querbars (`plain`, max. `0.147 mm` bei `5 kPa`) | FDM-Eco mit 3 Querbars + 45°-Knotenblechen (`current`, max. `0.022 mm`) |
+|---|---|
+| ![Eco trough bulge plain](output/eco/FEM/plots/trough_bulge_plain_open.png) | ![Eco trough bulge current](output/eco/FEM/plots/trough_bulge_current_open.png) |
+
+### Empfohlene Slicer-Einstellungen (PLA / PLA+)
+
+- **Düse / Schichthöhe:** `0.40 mm` Düse, `0.20 mm` Layerhöhe, Linienbreite `0.42 mm` (Arachne oder Classic).
+- **Wände & Deckschichten:** `4` Wandlinien (ergibt massive Wände, Stege und Schnapper ohne Infill), `4–5` Top-/Bottom-Layer, `15–20 %` Infill (greift praktisch nur in den 45°-Knotenblechen), **Supports: Aus**.
+- **Bauteilorientierung:** `output/eco/STL/trough.stl` liegt bereits druckfertig mit dem Flansch auf `Z = 0`; für den Deckel direkt **`output/eco/STL/lid_print_ready.stl`** in den Slicer laden (bereits um 180° auf die glatte Deckeloberseite gedreht). Gute Bauteilkühlung (100 % ab Layer 2) sorgt für saubere 51.6-mm-Querbrücken.
+
 ## Nutzung und Toolchain
 
 Der Wrapper `./run` wählt automatisch ein kompatibles Python 3.9–3.12 (für `cadquery-ocp`-Wheels erforderlich), legt `.venv/` an und installiert die exakt gepinnten Abhängigkeiten aus [`requirements.txt`](./requirements.txt) bei Manifest-Änderungen neu.
@@ -191,7 +239,8 @@ Der Wrapper `./run` wählt automatisch ein kompatibles Python 3.9–3.12 (für `
 ```bash
 ./run setup                # .venv anlegen/aktualisieren (Kernabhängigkeiten)
 ./run --with-heal setup    # zusätzlich pymeshfix aus requirements-heal.txt installieren
-./run cad                  # CAD bauen, STEP + STL exportieren, an ocp-vscode senden
+./run cad                  # MJF-PA12-Referenz bauen -> output/STEP/ + output/STL/
+./run --with-heal cad-eco  # FDM-PLA-Eco-Variante bauen -> output/eco/STEP/ + output/eco/STL/
 ```
 
 Für Live-Vorschau in VSCode vorab über die Command Palette `OCP CAD Viewer: Open Viewer` öffnen (Port `3939`); `EXPLODED = True` am Scriptanfang hebt den Deckel im Viewer 30 mm über den Trog. Direkter Zugriff auf die Umgebung: `./run python ...`, `./run pip ...`, `./run shell`.
@@ -207,13 +256,16 @@ Direkte OCCT-STL-Tessellationen lassen an Fillet-Tangentennähten vereinzelt off
 ### Checks, FEM, Montagezeichnungen und Rendering
 
 ```bash
-# Parameter- und Versionsabgleich zwischen CAD-Script und README (35 Prüfpunkte)
+# Parameter- und Versionsabgleich zwischen CAD-Scripts (MJF + Eco) und README
 ./run check
 
-# Alle 4 FEM-Modelle lokal rechnen und gegen output/FEM/baseline/ prüfen
+# MJF: alle 4 FEM-Modelle lokal rechnen und gegen output/FEM/baseline/ prüfen
 ./run fem-all
 ./run fem-diff                    # nur Vergleich vorhandener lokaler JSON-Läufe
 ./run fem-diff --update-baseline  # aktuellen Stand bewusst als neue Baseline übernehmen
+
+# FDM-Eco: PLA-Schnapper-FEM, Trog-Ausbeulung und Voll-STL-Kippmontage prüfen
+./run fem-eco
 
 # Einzelne FEM-Solver (Zielordner werden bei Bedarf automatisch angelegt)
 ./run fem-snap --json output/FEM/snap_fit_v1_1_6.json --vtk output/FEM/snap_fit_v1_1_6.vtu
@@ -222,9 +274,12 @@ Direkte OCCT-STL-Tessellationen lassen an Fillet-Tangentennähten vereinzelt off
   --vtk-dir output/FEM/vtk --plot-dir output/FEM/plots
 ./run fem-assembly --json output/FEM/lid_trough_assembly_v1_1_6.json
 
-# SVG-Montagezeichnungen und README-Produktbild aktualisieren
-./run drawings
-./run render-readme               # nutzt Blender/Cycles, mit VTK-Fallback
+# SVG-Montagezeichnungen und README-Produktbilder aktualisieren
+./run drawings                              # MJF-Montageblätter
+./run drawings --profile eco                # FDM-Eco-Montageblätter
+./run render-readme                         # MJF-Explosionsbild (Blender/Cycles, VTK-Fallback)
+./run render-readme --profile eco           # FDM-Eco-Explosionsbild
+./run render-readme --profile eco --mode printbed  # FDM-Eco-Druckbett-Ansicht (180x180 mm)
 ```
 
 `fem-diff` prüft physikalische Zähl- und Machbarkeitsfelder exakt (`0` harte Penetrationspunkte, `feasible = True`) und kontinuierliche Antwortgrößen standardmäßig mit ±15 % (bzw. ±20 % beim Bulge-Modell), passend zur natürlichen Modulstreuung von MJF-PA12. Die versionsfreien Referenzen unter `output/FEM/baseline/` (`snap_fit.json`, `hook_hold.json`, `trough_bulge.json`, `lid_trough_assembly.json`) sind in Git versioniert; lokale Laufdateien (`output/FEM/*_v*.json` und ParaView-`.vtu`-Felder mit Verschiebungen sowie Haupt-/von-Mises-Dehnungen) werden per `.gitignore` ausgeschlossen.
@@ -235,24 +290,27 @@ Das Repository trennt zwischen Hardware-Design und Software-Tooling (Details in 
 
 - Hardware-Design, CAD-/STEP-/STL-/SVG-Exporte, FEM-/Render-Artefakte und Designdokumentation: CERN Open Hardware Licence Version 2 - Strongly Reciprocal (`CERN-OHL-S-2.0`)
 - Software-Scripte und Tooling (`run`, `fem/*.py`, `scripts/*.py`): GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)
-- `carbon_filter_build123d.py`: als parametrische Hardware-Design-Quelle unter `CERN-OHL-S-2.0` lizenziert und, soweit als Software genutzt, zusätzlich unter `AGPL-3.0-or-later`.
+- `carbon_filter_build123d.py` und `carbon_filter_fdm_eco.py`: als parametrische Hardware-Design-Quellen unter `CERN-OHL-S-2.0` lizenziert und, soweit als Software genutzt, zusätzlich unter `AGPL-3.0-or-later`.
 
 ## Projektstruktur
 
-- `carbon_filter_build123d.py`: parametrische CAD-Quelle (`build123d`), DFM-Prüfung, STEP/STL-Export und Viewer-Anbindung
-- `run`: CLI-Wrapper für `.venv`-Bootstrap, CAD, FEM, Checks, Zeichnungen und Rendering
+- `carbon_filter_build123d.py`: parametrische CAD-Quelle der MJF-PA12-Referenz (`build123d`), DFM-Prüfung, STEP/STL-Export und Viewer-Anbindung
+- `carbon_filter_fdm_eco.py`: parametrische CAD-Quelle der supportfreien FDM-Eco-Variante (PLA/PLA+, `0.40 mm` Düse / `0.20 mm` Layer)
+- `run`: CLI-Wrapper für `.venv`-Bootstrap, CAD (`cad`, `cad-eco`), FEM (`fem-all`, `fem-eco`), Checks, Zeichnungen und Rendering
 - `requirements.txt` / `requirements-heal.txt`: exakt gepinnte Kernabhängigkeiten bzw. optionales `pymeshfix`
-- `fem/snap_fit_fem.py`: lokale 3D-FEM des aktiven Schnappers
+- `fem/snap_fit_fem.py`: lokale 3D-FEM des aktiven Schnappers (`--profile mjf|eco`)
 - `fem/hook_hold_fem.py`: lokale 3D-FEM und Geometriecheck der passiven Hakenleiste
-- `fem/trough_bulge_fem.py`: lineare 3D-FEM der Trogwand-Ausbeulung inkl. Heatmap-/VTK-Ausgabe
-- `fem/lid_trough_assembly.py`: Signed-Distance-Kollisions- und Kippmontageprüfung der Voll-STLs
+- `fem/trough_bulge_fem.py`: lineare 3D-FEM der Trogwand-Ausbeulung (`--profile mjf|eco`) inkl. Heatmap-/VTK-Ausgabe
+- `fem/lid_trough_assembly.py`: Signed-Distance-Kollisions- und Kippmontageprüfung der Voll-STLs (`--profile mjf|eco`)
 - `fem/assembly_sequence_svg.py`: Generator für die SVG-Montageblätter
-- `scripts/cad_params.py`: stdlib-AST-Loader der CAD-Konstanten für alle FEM- und Hilfsscripte
-- `scripts/check_readme_sync.py`: automatischer Abgleich von Version und 34 Geometriewerten zwischen CAD-Script und README
-- `scripts/fem_baseline_diff.py`: Regressionsvergleich der FEM-Ergebnisse gegen `output/FEM/baseline/`
-- `scripts/render_readme_image.py`: Blender/Cycles- bzw. VTK-Rendering des Produktbilds
-- `docs/assets/`: gerendertes Explosionsbild für das README
-- `output/STEP/` und `output/STL/`: aktuelle BRep- und geheilte Druckdateien (`trough.*`, `lid.*`)
+- `scripts/cad_params.py`: stdlib-AST-Loader der CAD-Konstanten beider Profile (`mjf`, `eco`)
+- `scripts/check_readme_sync.py`: automatischer Abgleich der Versions- und Geometriewerte beider CAD-Scripts mit dem README
+- `scripts/fem_baseline_diff.py`: Regressionsvergleich der MJF-FEM-Ergebnisse gegen `output/FEM/baseline/`
+- `scripts/render_readme_image.py`: Blender/Cycles- bzw. VTK-Rendering der Produktbilder (`--profile mjf|eco`)
+- `docs/assets/`: gerenderte Explosionsbilder für MJF-Referenz und FDM-Eco-Variante
+- `output/STEP/` und `output/STL/`: aktuelle BRep- und geheilte Druckdateien der MJF-Referenz (`trough.*`, `lid.*`)
+- `output/eco/STEP/` und `output/eco/STL/`: BRep- und geheilte Binär-STLs der FDM-Eco-Variante (`trough.stl`, `lid.stl`, `lid_print_ready.stl`)
+- `output/eco/assembly/` und `output/eco/FEM/plots/`: SVG-Montageblätter und Ausbeulungs-Heatmaps der FDM-Eco-Variante
 - `output/assembly/`: generierte SVG-Montagezeichnungen
 - `output/FEM/baseline/` und `output/FEM/plots/`: versionierte FEM-Referenzwerte und Ausbeulungs-Heatmaps
 - `LICENSE` und `LICENSES/`: Lizenzübersicht sowie vollständige Lizenztexte

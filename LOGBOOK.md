@@ -4,6 +4,76 @@ Absteigend chronologisches Protokoll der Design-, Material- und Toolchain-Entsch
 
 ## 2026-12-11
 
+### FDM-Eco-Variante für PLA / PLA+ ergänzt (`v1.1.6-eco`)
+
+Für den kostengünstigen, schnellen Heimdruck ohne Druckdienstleister wurde
+neben der MJF-PA12-Referenz (`carbon_filter_build123d.py`) eine eigenständige
+FDM-Eco-Variante in `carbon_filter_fdm_eco.py` (`./run cad-eco`,
+`./run fem-eco`) aufgebaut. Die äußeren Schacht-Anschlussmaße bleiben identisch
+(`65 × 95 × 40 mm` Körper, `65 × 115 mm` Bodenflansch), alle Wandstärken,
+Überhänge, Brücken und Biegearme wurden jedoch auf **PLA / PLA+** mit
+`0.40-mm`-Düse und `0.20-mm`-Schichthöhe ausgelegt.
+
+Konstruktive Änderungen gegenüber dem MJF-Referenzmodell:
+
+- **Perimeter- und Layerraster (−29.6 % Volumen):** Seitenwände `1.68 mm`
+  (`4 × 0.42 mm` durchgehende Perimeter ohne Gap-Fill), Boden und Deckel je
+  `1.60 mm` (`8 × 0.20 mm` Layer), Passungsspiel `0.25 mm` pro Seite. Das
+  Bauteilvolumen sinkt von `41.65 cm³` auf `29.33 cm³` (`25.87 + 3.46 cm³`,
+  ~`36.4 g` PLA), während die nutzbare Aktivkohlebett-Tiefe im selben
+  40-mm-Gehäuse von `29.3 mm` auf `30.8 mm` (~`78 g`) steigt.
+- **Druckzeitoptimiertes Langschlitz-Gitter:** `7 × 2 = 14` gerundete
+  Längsschlitze (`6.86 × 41.16 mm`, `r = 1.2 mm`) mit `1.26 mm`
+  (3-Perimeter-)Längsstegen und `1.68 mm` (4-Perimeter-)Mittelrippe auf
+  `Y = 0`. Reduziert die Loch- und Retraction-Anzahl pro Layer um 61 %
+  gegenüber 36 Hex-Öffnungen, vermeidet dreieckige Zwickel-Füllpunkte, erhöht
+  die Offenfläche der Kavität auf `69.7 %` (`39.4 cm²`) und stützt das
+  3-mm-Filtervlies über eine schmalere `6.86-mm`-Spannweite.
+- **100 % supportfreie `≤ 45°`-Überhänge:**
+  - Trog druckt bodenseitig auf `Z = 0`. Die `-X`-Hakentasche besitzt eine
+    zweistufige Kontur mit `0.88 mm` unterer Taschentiefe (`0.80 mm` =
+    2 Perimeter geschlossene Außenwand), exakt `45°` geneigtem Retentionsdach
+    und `0.25 mm` oberem Einführkanal. Die `+X`-Fingerfreistellung hat unten
+    eine 45°-Fase; die drei internen Anti-Bauch-Querbars (`1.68 × 1.60 mm`)
+    erhalten beidseitig `5 × 5 mm` große 45°-Knotenbleche, die die freie
+    PLA-Brückenlänge auf `51.6 mm` verkürzen.
+  - Deckel druckt kopfüber auf `Z = size_z` (`output/eco/STL/lid_print_ready.stl`
+    wird direkt um 180° gedreht auf `Z = 0` mitexportiert): `45.0°` Schräge an
+    der `-X`-Hakennase und `22.6°` Überhang an der `+X`-Auslöserampe.
+- **PLA-gerechte aktive Schnapper (`+X`):** Weil vertikal gedruckte
+  FDM-Rastarme quer zu den Layerfugen auf Zug belastet werden, wurden die Arme
+  auf `15.5 mm` verlängert, auf `1.26 mm` (3 Perimeter, `0.45 mm` Wurzelradius)
+  verstärkt und auf `1.00 mm` Öffnungsauslenkung (`0.75 mm` Nase + `0.25 mm`
+  Spiel) begrenzt.
+
+Validierung (`./run --with-heal cad-eco`, `./run fem-eco`):
+
+- Alle `strict=True`-DFM-Operationen zu 100 % akzeptiert; STEP→Gmsh→`pymeshfix`
+  liefert wasserdichte Binär-STLs mit `0` Randkanten und `0`
+  Selbstdurchdringungen (`8.2 MB` gesamt unter `output/eco/STL/`).
+- **3D-FEM Schnapper (`E = 3000 MPa`, Band `2600 … 3400 MPa`):** maximale
+  Hauptdehnung **`1.13 %`** (von Mises `1.02 %`, innerhalb des
+  PLA-Z-Layer-Zielbands `< 1.0 … 1.4 %`), laterale Steifigkeit `4.37 N/mm`,
+  einhändige Gesamt-Hebekraft **`4.41 N`** (`3.82 … 4.99 N`).
+- **3D-FEM Trog-Ausbeulung (`5 kPa`):** maximale Ausbuchtung sinkt durch die
+  drei Querbars mit Knotenblechen von `0.147 mm` auf **`0.022 mm`**
+  (`222.6 kPa` für `1.0 mm` Ausbuchtung).
+- **Voll-STL-Kontaktmodell:** Hook-first-Montage bei `-15°` (`dx = +0.40 mm`,
+  `dz = +1.20 mm`) sowohl auf der vertikalen Einfädelbahn als auch auf der
+  Schließbahn ohne harte Kollision (`0` harte Penetrationspunkte;
+  Schnapper-Einfederung `0.835 mm`).
+
+Entscheidungen / verworfene Alternativen:
+
+- Separates Script `carbon_filter_fdm_eco.py` mit eigenem Exportbaum
+  `output/eco/` statt Überschreiben der MJF-Parameter: hält die bewährte
+  PA12-Serienreferenz unberührt und erlaubt parallele Regressionstests über
+  `--profile mjf|eco`.
+- Zweistufige 45°-Tasche mit `0.25-mm`-Einführkanal statt nach innen in die
+  Kavität ragender Halteleiste: ein erster Entwurf mit `+0.42 mm` innerer
+  Halteleiste streifte beim rein vertikalen `-15°`-Einfädeln an einem Punkt um
+  `0.24 mm`; der flache Einführkanal beseitigt diese Interferenz vollständig.
+
 ### Repository- und Dokumentationsbereinigung: zentraler CAD-Parameter-Loader, Code-, Artefakt- und Doku-Straffung
 
 Mit dem Anwachsen der FEM- und Doku-Toolchain waren `VERSION` sowie zahlreiche
